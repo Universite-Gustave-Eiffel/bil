@@ -147,27 +147,13 @@ extern  Model_SetModelProperties_t  Model_ListOfSetModelProp ;
 
 
 /* Copy operations */
-#define Model_CopyNameOfEquation(MOD,index,name) \
-        (strcpy(Model_GetNameOfEquation(MOD)[index],name))
+#define Model_CopyNameOfEquation(MOD,...)  (MOD)->CopyNameOfEquation(__VA_ARGS__)
+#define Model_CopyNameOfUnknown(MOD,...)   (MOD)->CopyNameOfUnknown(__VA_ARGS__)
+#define Model_CopyCodeNameOfModel(MOD,...) (MOD)->CopyCodeNameOfModel(__VA_ARGS__)
+#define Model_CopyShortTitle(MOD,...)      (MOD)->CopyShortTitle(__VA_ARGS__)
+#define Model_CopyNameOfAuthors(MOD,...)   (MOD)->CopyNameOfAuthors(__VA_ARGS__)
 
-#define Model_CopyNameOfUnknown(MOD,index,name) \
-        (strcpy(Model_GetNameOfUnknown(MOD)[index],name))
-
-#define Model_CopyCodeNameOfModel(MOD,codename) \
-        (strcpy(Model_GetCodeNameOfModel(MOD),codename))
-
-#define Model_CopyShortTitle(MOD,title) \
-        (strcpy(Model_GetShortTitle(MOD),title))
-
-#define Model_CopyNameOfAuthors(MOD,authors) \
-        (strcpy(Model_GetNameOfAuthors(MOD),authors))
-
-#define Model_SetDefaultNameOfUnknown(MOD,index,name) \
-        do {\
-          if(Model_GetNameOfUnknown(MOD)[index][0] == '\0') {\
-            Model_CopyNameOfUnknown(MOD,index,name) ;\
-          }\
-        } while(0)
+#define Model_SetDefaultNameOfUnknown(MOD,...) (MOD)->SetDefaultNameOfUnknown(__VA_ARGS__)
 
 
 /* Index of equation*/
@@ -285,6 +271,33 @@ struct Model_t {
   void SetObjectiveValue(ObVal_t* a){_obval = a;}
   void SetViews(Views_t* a){_views = a;}
 
+  /* Copy operations */
+  void CopyNameOfEquation(int const& index,char const* name) {
+    strcpy(GetNameOfEquation()[index],name);
+  }
+
+  void CopyNameOfUnknown(int const& index,char const* name) {
+    strcpy(GetNameOfUnknown()[index],name);
+  }
+
+  void CopyCodeNameOfModel(char const* codename) {
+    strcpy(GetCodeNameOfModel(),codename);
+  }
+
+  void CopyShortTitle(char const* title) {
+    strcpy(GetShortTitle(),title);
+  }
+
+  void CopyNameOfAuthors(char const* authors) {
+    strcpy(GetNameOfAuthors(),authors);
+  }
+
+  void SetDefaultNameOfUnknown(int index, char const* name) {
+    if(GetNameOfUnknown()[index][0] == '\0') {
+      CopyNameOfUnknown(index, name);
+    }
+  }
+
   /* The callers */
   virtual int SetModelProperties(){
     if(_setmodelprop) {
@@ -366,7 +379,7 @@ struct Model_t {
 
   void Set(...) = delete;
   void Set(char const* codename){
-    strcpy(GetCodeNameOfModel(),codename);
+    CopyCodeNameOfModel(codename);
     if(SetModelProperties() < 0) {
       Initialize(codename) ;
       SetModelProperties();
@@ -397,7 +410,7 @@ struct Model_t {
         size_t j = IndexOfEquation(name_equ[i].c_str()) ;
 
         if(j < neq) {
-          strcpy(_nameofunknowns[j],name_unk[i].c_str());
+          CopyNameOfUnknown(j,name_unk[i].c_str());
         } else {
           break;
         }
@@ -417,10 +430,10 @@ struct Model_t {
     while(i < n_models && strcmp(modelnames[i],codename)) i++ ;
     
     if(i < n_models) {
-      strcpy(GetCodeNameOfModel(),codename);
+      CopyCodeNameOfModel(codename);
       SetSetModelProperties(xModel_SetModelProperties[i]) ;
     } else {
-      strcpy(GetCodeNameOfModel(),"\0");
+      CopyCodeNameOfModel("\0");
       printf("No model named %s",codename) ;
     }
   }
@@ -484,8 +497,8 @@ inline Model_t::Model_t(Models_t* models)
         for(int j = 0 ; j < Model_MaxNbOfEquations ; j++) {
           char* name_j = name + j*Model_MaxLengthOfKeyWord;
 
-          strcpy(name_j,"\0");
           GetNameOfEquation()[j] = name_j;
+          strcpy(name_j,"\0");
         }
       }
     }
@@ -505,8 +518,8 @@ inline Model_t::Model_t(Models_t* models)
         for(int j = 0 ; j < Model_MaxNbOfEquations ; j++) {
           char* name_j = name + j*Model_MaxLengthOfKeyWord;
           
-          strcpy(name_j,"\0");
           GetNameOfUnknown()[j]  = name_j;
+          strcpy(name_j,"\0");
         }
       }
     }
@@ -532,8 +545,8 @@ inline Model_t::Model_t(Models_t* models)
     {
       char* name = (char*) Mry_New(char,Model_MaxLengthOfShortTitle) ;
       
+      SetShortTitle(name);
       strcpy(name,"\0");
-      SetShortTitle(name) ;
     }
   
     

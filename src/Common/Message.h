@@ -10,32 +10,32 @@ struct Message_t;
 #define Message_GetInstance     Message_t::GetInstance
 #define Message_FatalError0     Message_t::FatalError
 
-#define Message_RuntimeError0 \
-        Message_GetInstance()->RuntimeError
-        
-#define Message_InputError \
-        Message_GetInstance()->InputError
-        
-#define Message_Warning \
-        Message_GetInstance()->Warning
-        
-#define Message_Info \
-        Message_GetInstance()->Info
-        
-#define Message_Direct \
-        Message_GetInstance()->Direct
+#define Message_RuntimeError0(...) \
+        Message_GetInstance()->RuntimeError(__VA_ARGS__)
 
-#define Message_LaunchDate \
-        Message_GetInstance()->GetLaunchDate
+#define Message_InputError(...) \
+        Message_GetInstance()->InputError(__VA_ARGS__)
         
-#define Message_CPUTime \
-        Message_GetInstance()->CPUTime
+#define Message_Warning(...) \
+        Message_GetInstance()->Warning(__VA_ARGS__)
         
-#define Message_CPUTimeInterval \
-        Message_GetInstance()->CPUTimeInterval
+#define Message_Info(...) \
+        (Message_GetInstance())->Info(__VA_ARGS__)
         
-#define Message_SetNewVerbosity \
-        Message_GetInstance()->SetNewVerbosity
+#define Message_Direct(...) \
+        Message_GetInstance()->Direct(__VA_ARGS__)
+
+#define Message_LaunchDate(...) \
+        Message_GetInstance()->GetLaunchDate(__VA_ARGS__)
+        
+#define Message_CPUTime(...) \
+        Message_GetInstance()->CPUTime(__VA_ARGS__)
+        
+#define Message_CPUTimeInterval(...) \
+        Message_GetInstance()->CPUTimeInterval(__VA_ARGS__)
+        
+#define Message_SetNewVerbosity(...) \
+        Message_GetInstance()->SetNewVerbosity(__VA_ARGS__)
 
 
 #define Message_GetLaunchClock(MSG) \
@@ -279,7 +279,9 @@ struct Message_t {
   }
 
   inline void Message_t::Info(const char* fmt, ...){
-    if(DistributedMS_RankOfCallingProcess) return;
+    int n = DistributedMS_RankOfCallingProcess;
+
+    if(n) return;
     
     if(GetVerbosity() < 3) return;
     
@@ -333,7 +335,11 @@ struct Message_t {
       assert(gdat == Session_FindGenericData(Message_t,"Message"));
     }
     
-    return((Message_t*) GenericData_GetData(gdat));
+    {
+      Message_t* msg = (Message_t*) GenericData_GetData(gdat);
+
+      return(msg);
+    }
   }
 
 #endif

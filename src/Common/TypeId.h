@@ -219,6 +219,7 @@ struct Views_t;
         TypeId_ListPETSC
 
 
+#include <stddef.h>
 #include <variant>
 //#include <type_traits>
 using TypeId_Variant_t = std::variant<TypeId_List>;

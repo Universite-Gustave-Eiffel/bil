@@ -346,14 +346,14 @@ struct MyRichards : public UserModel_t<MPM_t> {
   
   public:
   int SetModelProperties(){
-    strcpy(GetCodeNameOfModel(),"MyRichards");
-    Model_CopyShortTitle(this,TITLE) ;
-    Model_CopyNameOfAuthors(this,AUTHORS) ;
+    CopyCodeNameOfModel("MyRichards");
+    CopyShortTitle(TITLE) ;
+    CopyNameOfAuthors(AUTHORS) ;
     
     SetNbOfEquations(NEQ) ;
   
-    Model_CopyNameOfEquation(this,E_LIQ, "liq") ;
-    Model_CopyNameOfUnknown(this,U_P_L,"p_l") ;
+    CopyNameOfEquation(E_LIQ, "liq") ;
+    CopyNameOfUnknown(U_P_L,"p_l") ;
     
     SetComputePropertyIndex(&pm);
     SetComputeMaterialProperties(&GetProperties);
@@ -362,7 +362,7 @@ struct MyRichards : public UserModel_t<MPM_t> {
   }
 
 
-  int ReadMatProp(Material_t *mat,DataFile_t *datafile) {
+  int ReadMaterialProperties(Material_t *mat,DataFile_t *datafile) {
     int  NbOfProp = ((int) sizeof(Parameters_t)/sizeof(double)) ;
 
     if(datafile) {

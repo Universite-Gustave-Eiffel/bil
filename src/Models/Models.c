@@ -18,8 +18,8 @@ Models_t* (Models_New)(Geometry_t* geom,DataFile_t* datafile)
 {
   Models_t* models = (Models_t*) Mry_New(Models_t) ;
   
-  Models_SetMaxNbOfModels(models,Models_MaxNbOfModels) ;
-  Models_SetNbOfModels(models,0) ;
+  //Models_SetMaxNbOfModels(models,Models_MaxNbOfModels) ;
+  //Models_SetNbOfModels(models,0) ;
   Models_SetModel(models,NULL) ;
   Models_SetGeometry(models,geom) ;
   Models_SetDataFile(models,datafile) ;
@@ -60,8 +60,8 @@ void  (Models_Delete)(void* self)
       Mry_Delete(model,Models_MaxNbOfModels,Model_Delete);    
       Mry_Free(model) ;
       Models_SetModel(models,NULL) ;
-      Models_SetMaxNbOfModels(models,0) ;
-      Models_SetNbOfModels(models,0) ;
+      //Models_SetMaxNbOfModels(models,0) ;
+      //Models_SetNbOfModels(models,0) ;
     }
   }
 }

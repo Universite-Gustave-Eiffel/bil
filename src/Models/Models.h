@@ -64,8 +64,8 @@ extern void      (Models_PrintAll)(char*,FILE *) ;
 
 struct Models_t {
   private:
-  size_t _maxn_model ;
-  size_t _n_model ;
+  //size_t _maxn_model ;
+  //size_t _n_model ;
   /* Non-contiguous, non-owing container */
   std::vector<Model_t*> _pmodel_vec;
   /* Contiguous, owing container */
@@ -88,8 +88,8 @@ struct Models_t {
   Geometry_t* GetGeometry(){return _geometry;}
   DataFile_t* GetDataFile(){return _datafile;}
 
-  void SetMaxNbOfModels(size_t const& a){_maxn_model = a;}
-  void SetNbOfModels(size_t const& a){_n_model = a;}
+  //void SetMaxNbOfModels(size_t const& a){_maxn_model = a;}
+  //void SetNbOfModels(size_t const& a){_n_model = a;}
   void SetModel(Model_t* a){_model = a;}
   void SetGeometry(Geometry_t* a){_geometry = a;}
   void SetDataFile(DataFile_t* a){_datafile = a;}
