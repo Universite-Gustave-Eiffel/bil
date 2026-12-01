@@ -1837,7 +1837,7 @@ _INLINE_ T (CementSolutionChemistry_ComputeIonicStrength)(CementSolutionChemistr
   #define Concentration(CPD)    CementSolutionChemistry_GetConcentrationOf(csc,CPD)
   {
     double* v = CementSolutionChemistry_GetPartialMolarVolume();
-    double c_h2o = Concentration(H2O);
+    T c_h2o = Concentration(H2O);
     double v_h2o = v[CementSolutionChemistry_GetIndexOf(H2O)];
     
     ionicstrength /= c_h2o*v_h2o;

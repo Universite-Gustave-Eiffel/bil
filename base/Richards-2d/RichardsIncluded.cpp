@@ -2,9 +2,15 @@
 c++ -std=c++17 RichardsIncluded.cpp -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lbil-2.14-Release -DBASENAME="MyRichards" -fpermissive
 */
 
+#include <bil/BilConfig.h>
+
+#ifdef HAVE_AUTODIFF
+#define USE_AUTODIFF false
+#endif
+
 #include <bil/bil.h>
 
-#include "MyRichards.cpp"
+#include "MyRichards.hpp"
 
 
 int main()

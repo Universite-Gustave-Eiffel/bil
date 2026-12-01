@@ -1,21 +1,24 @@
 # CMakeLists.txt for the wrapper only
-# usage the directory build: 
+# usage in the build directory:
+# On Linux and macOS the CxxWrap prefix path is found automatically if julia is
+# in the PATH (CMAKE_PREFIX_PATH can still be given on the command line):
 # cmake -DCMAKE_PREFIX_PATH=$(julia -e 'using CxxWrap; print(CxxWrap.prefix_path())') ..
+# On Windows give it explicitly, with forward slashes:
+# cmake -DCMAKE_PREFIX_PATH=<CxxWrap.prefix_path()> ..
 
-execute_process(
-  COMMAND julia -e "using CxxWrap; print(CxxWrap.prefix_path())"
-  OUTPUT_VARIABLE CXXWRAP_PREFIX_PATH
-)
+if(NOT BIL_WINDOWS)
+  execute_process(
+    COMMAND julia -e "using CxxWrap; print(CxxWrap.prefix_path())"
+    OUTPUT_VARIABLE CXXWRAP_PREFIX_PATH
+  )
 
-set(CMAKE_PREFIX_PATH ${CMAKE_PREFIX_PATH} ${CXXWRAP_PREFIX_PATH})
+  set(CMAKE_PREFIX_PATH ${CMAKE_PREFIX_PATH} ${CXXWRAP_PREFIX_PATH})
+endif()
 
 
 # Library of Bil_Julia
 # --------------------
 set(BIL_LIB_JULIA ${BIL_LIB}_julia)
-
-
-add_custom_target(jlwrap DEPENDS ${BIL_LIB_JULIA})
 
 
 
@@ -70,9 +73,9 @@ endforeach()
 
 
     
-add_custom_command(OUTPUT ${BIL_LIB_JULIA}
-  COMMAND make
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+#add_custom_command(OUTPUT ${BIL_LIB_JULIA}
+#  COMMAND make
+#  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   
   
 #[[
@@ -90,9 +93,25 @@ set_target_properties(${BIL_LIB_JULIA}
   LIBRARY_OUTPUT_DIRECTORY ${BIL_LIBDIR}
 )
 
+if(BIL_WINDOWS)
+  # Same layout as the Bil library: the DLL (no "lib" prefix, as expected by
+  # BilWrap.jl/deps/build.jl) sits in bin next to libbil, so that Windows finds
+  # the dependency when julia loads it.
+  set_target_properties(${BIL_LIB_JULIA}
+    PROPERTIES 
+    PREFIX ""
+    RUNTIME_OUTPUT_DIRECTORY ${BIL_DLLDIR}
+    ARCHIVE_OUTPUT_DIRECTORY ${BIL_LIBDIR}
+  )
+endif()
+
 #target_link_libraries(${BIL_LIB_JULIA} ${BIL_LIB} ${EXTERNAl_LIBS} ${BIL_EXTRALIBS})
 #target_link_libraries(${BIL_LIB_JULIA} ${BIL_LIB})
 target_link_libraries(${BIL_LIB_JULIA} PRIVATE ${BIL_LIB} ${JULIA_LIB})
+
+
+# Target to build the julia wrapper: 'cmake --build . --target jlwrap'
+add_custom_target(jlwrap DEPENDS ${BIL_LIB_JULIA})
 
       
 add_custom_target(install_jlwrap
@@ -102,10 +121,19 @@ add_custom_target(install_jlwrap
   VERBATIM)
     
 install(TARGETS ${BIL_LIB_JULIA}
-  DESTINATION ${BIL_INSTALL_FULL_LIBDIR}
-  PERMISSIONS OWNER_READ OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
-  EXCLUDE_FROM_ALL
-  COMPONENT jlwrap_component
-  LIBRARY OPTIONAL)
+  LIBRARY DESTINATION ${BIL_INSTALL_FULL_LIBDIR}
+          PERMISSIONS OWNER_READ OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
+          OPTIONAL
+          COMPONENT jlwrap_component
+          EXCLUDE_FROM_ALL
+  RUNTIME DESTINATION ${BIL_INSTALL_FULL_DLLDIR}
+          PERMISSIONS OWNER_READ OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
+          OPTIONAL
+          COMPONENT jlwrap_component
+          EXCLUDE_FROM_ALL
+  ARCHIVE DESTINATION ${BIL_INSTALL_FULL_LIBDIR}
+          OPTIONAL
+          COMPONENT jlwrap_component
+          EXCLUDE_FROM_ALL)
   
 

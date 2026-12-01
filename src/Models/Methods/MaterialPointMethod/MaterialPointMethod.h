@@ -332,7 +332,7 @@ struct MaterialPointMethod_t {
     
     {
       double* km;
-      
+
       if(USE_AUTODIFF) {
         km = ci.ComputeAutodiffMassConservationMatrixByFEM();
       } else {

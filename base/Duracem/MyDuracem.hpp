@@ -1,13 +1,10 @@
-#ifdef HAVE_AUTODIFF
-#define USE_AUTODIFF ((bool) Element_GetProperty(el)[20])
-//#define USE_AUTODIFF false
-#endif
 
 #define TITLE   "My model of durability of CBM (2026)"
 #define AUTHORS "Dangla"
 
 
 
+namespace BaseName() {
 
 /* Indices of equations/unknowns */
 enum {
@@ -163,7 +160,6 @@ static int I_U_POTASSIUM;
 
 
 
-namespace BaseName() {
 
 template<typename T = double>
 struct ImplicitValues_t {
@@ -290,8 +286,10 @@ using Values_d = Values_t<double> ;
 
 
 
+#define TEMPERATURE  (298)
 
 struct MPM_t: public MaterialPointMethod_t<Values_t> {
+  public:
   MaterialPointMethod_SetInputs_t<Values_t> SetInputs;
   template<typename T>
   MaterialPointMethod_Integrate_t<Values_t,T> Integrate;
@@ -337,11 +335,6 @@ HardenedCementChemistry_t<T>* hcc_func(void) {
   
   return(NULL);
 }
-}
-
-using namespace BaseName();
-
-
 
 
 /* Math constants */
@@ -366,7 +359,6 @@ using namespace BaseName();
 #define gr    (0.001*kg)
 
 
-#define TEMPERATURE  (298)
 
 
 
@@ -570,8 +562,8 @@ using namespace BaseName();
 
 
 
-static int     pm(const char* s) ;
-static void    GetProperties(Element_t*,double) ;
+//static int     pm(const char* s) ;
+//static void    GetProperties(Element_t*,double) ;
 
 template<typename T>
 static T  dn1_caoh2sdt(T const,T const) ;
@@ -649,71 +641,8 @@ void ComputePhysicoChemicalProperties(double TK)
 
 
 
-int pm(const char* s)
-{
-#define Parameters_Index(V)  static_cast<int>(CustomValues_Index(Parameters_t,V,double))
-               if(!strcmp(s,"InitialPorosity")) {
-    return (Parameters_Index(InitialPorosity)) ;
-  } else       if(!strcmp(s,"IntrinsicPermeability")) {
-    return (Parameters_Index(IntrinsicPermeability_liquid)) ;
-  } else       if(!strcmp(s,"IntrinsicPermeability_liquid")) {
-    return (Parameters_Index(IntrinsicPermeability_liquid)) ;
-  } else       if(!strcmp(s,"IntrinsicPermeability_gas")) {
-    return (Parameters_Index(IntrinsicPermeability_gas)) ;
-  } else       if(!strcmp(s,"InitialContent_portlandite")) {
-    return (Parameters_Index(InitialContent_portlandite)) ;
-  } else       if(!strcmp(s,"InitialContent_csh")) {
-    return (Parameters_Index(InitialContent_csh)) ;
-  } else       if(!strcmp(s,"InitialConcentration_potassium")) {
-    return (Parameters_Index(InitialConcentration_potassium)) ;
-  } else       if(!strcmp(s,"InitialConcentration_sodium")) {
-    return (Parameters_Index(InitialConcentration_sodium)) ;
-  } else       if(!strcmp(s,"DissolutionRate_portlandite")) {
-    return (Parameters_Index(DissolutionRate_portlandite)) ;
-  } else       if(!strcmp(s,"DissolutionKineticCoef_portlandite")) {
-    return (Parameters_Index(DissolutionKineticCoef_portlandite)) ;
-  } else       if(!strcmp(s,"CrystalRadius_portlandite")) {
-    return (Parameters_Index(CrystalRadius_portlandite)) ;
-  } else       if(!strcmp(s,"DiffusionCoefficientInCalcite_co2")) {
-    return (Parameters_Index(DiffusionCoefficientInCalcite_co2)) ;
-  } else       if(!strcmp(s,"CharacteristicTimeOfDiffusionInCalcite_co2")) {
-    return (Parameters_Index(CharacteristicTimeOfDiffusionInCalcite_co2)) ;
-  } else       if(!strcmp(s,"FractionalLengthOfPoreBodies")) {
-    return (Parameters_Index(FractionalLengthOfPoreBodies)) ;
-  } else       if(!strcmp(s,"PorosityFractionAtVanishingPermeability")) {
-    return (Parameters_Index(PorosityFractionAtVanishingPermeability)) ;
-  } else       if(!strcmp(s,"MinimumPorosity")) {
-    return (Parameters_Index(MinimumPorosity)) ;
-  } else       if(!strcmp(s,"PrecipitationRate_calcite")) {
-    return (Parameters_Index(PrecipitationRate_calcite)) ;
-  } else       if(!strcmp(s,"CapillaryPressureLimitOfAsymptoticSaturation")) {
-    return (Parameters_Index(CapillaryPressureLimitOfAsymptoticSaturation)) ;
-  } else       if(!strcmp(s,"PrecipitationRate_friedelsalt")) {
-    return (Parameters_Index(PrecipitationRate_friedelsalt)) ;
-  } else       if(!strcmp(s,"TortuosityCoefficient_liquid")) {
-    return (Parameters_Index(TortuosityCoefficient_liquid)) ;
-  } else       if(!strcmp(s,"TortuosityCoefficient_gas")) {
-    return (Parameters_Index(TortuosityCoefficient_gas)) ;
-  } else       if(!strcmp(s,"UseAutodiff")) {
-    return (Parameters_Index(UseAutodiff)) ;
-  } else return(-1) ;
-#undef Parameters_Index
-}
 
 
-void GetProperties(Element_t* el,double t)
-{
-  saturationcurve         = Element_FindCurve(el,"s_l") ;
-  relativepermliqcurve    = Element_FindCurve(el,"kl_r") ;
-#ifdef E_AIR
-  relativepermgascurve    = Element_FindCurve(el,"kg_r") ;
-#endif
-  molarvolumeofcshcurve   = Element_FindCurve(el,"v_csh") ;
-#ifdef E_CHLORINE
-  adsorbedchloridecurve_a = Element_FindCurve(el,"alpha") ;
-  adsorbedchloridecurve_b = Element_FindCurve(el,"beta") ;
-#endif
-}
 
 
 
@@ -1592,12 +1521,74 @@ Values_d*  MPM_t::Initialize(Element_t* el,double const& t,Values_d& val)
 }
 
 
-namespace BaseName() {
 struct MyDuracem : public UserModel_t<MPM_t> {
   private:
   MPM_t& mpm = GetInstanceOfMaterialPointMethod();
   
   public:
+  int ComputePropertyIndex(const char *s){
+    #define Parameters_Index(V)  static_cast<int>(CustomValues_Index(Parameters_t,V,double))
+                 if(!strcmp(s,"InitialPorosity")) {
+      return (Parameters_Index(InitialPorosity)) ;
+    } else       if(!strcmp(s,"IntrinsicPermeability")) {
+      return (Parameters_Index(IntrinsicPermeability_liquid)) ;
+    } else       if(!strcmp(s,"IntrinsicPermeability_liquid")) {
+      return (Parameters_Index(IntrinsicPermeability_liquid)) ;
+    } else       if(!strcmp(s,"IntrinsicPermeability_gas")) {
+      return (Parameters_Index(IntrinsicPermeability_gas)) ;
+    } else       if(!strcmp(s,"InitialContent_portlandite")) {
+      return (Parameters_Index(InitialContent_portlandite)) ;
+    } else       if(!strcmp(s,"InitialContent_csh")) {
+      return (Parameters_Index(InitialContent_csh)) ;
+    } else       if(!strcmp(s,"InitialConcentration_potassium")) {
+      return (Parameters_Index(InitialConcentration_potassium)) ;
+    } else       if(!strcmp(s,"InitialConcentration_sodium")) {
+      return (Parameters_Index(InitialConcentration_sodium)) ;
+    } else       if(!strcmp(s,"DissolutionRate_portlandite")) {
+      return (Parameters_Index(DissolutionRate_portlandite)) ;
+    } else       if(!strcmp(s,"DissolutionKineticCoef_portlandite")) {
+      return (Parameters_Index(DissolutionKineticCoef_portlandite)) ;
+    } else       if(!strcmp(s,"CrystalRadius_portlandite")) {
+      return (Parameters_Index(CrystalRadius_portlandite)) ;
+    } else       if(!strcmp(s,"DiffusionCoefficientInCalcite_co2")) {
+      return (Parameters_Index(DiffusionCoefficientInCalcite_co2)) ;
+    } else       if(!strcmp(s,"CharacteristicTimeOfDiffusionInCalcite_co2")) {
+      return (Parameters_Index(CharacteristicTimeOfDiffusionInCalcite_co2)) ;
+    } else       if(!strcmp(s,"FractionalLengthOfPoreBodies")) {
+      return (Parameters_Index(FractionalLengthOfPoreBodies)) ;
+    } else       if(!strcmp(s,"PorosityFractionAtVanishingPermeability")) {
+      return (Parameters_Index(PorosityFractionAtVanishingPermeability)) ;
+    } else       if(!strcmp(s,"MinimumPorosity")) {
+      return (Parameters_Index(MinimumPorosity)) ;
+    } else       if(!strcmp(s,"PrecipitationRate_calcite")) {
+      return (Parameters_Index(PrecipitationRate_calcite)) ;
+    } else       if(!strcmp(s,"CapillaryPressureLimitOfAsymptoticSaturation")) {
+      return (Parameters_Index(CapillaryPressureLimitOfAsymptoticSaturation)) ;
+    } else       if(!strcmp(s,"PrecipitationRate_friedelsalt")) {
+      return (Parameters_Index(PrecipitationRate_friedelsalt)) ;
+    } else       if(!strcmp(s,"TortuosityCoefficient_liquid")) {
+      return (Parameters_Index(TortuosityCoefficient_liquid)) ;
+    } else       if(!strcmp(s,"TortuosityCoefficient_gas")) {
+      return (Parameters_Index(TortuosityCoefficient_gas)) ;
+    } else       if(!strcmp(s,"UseAutodiff")) {
+      return (Parameters_Index(UseAutodiff)) ;
+    } else return(-1) ;
+    #undef Parameters_Index
+  }
+  
+  void ComputeMaterialProperties(Element_t* el,double t){
+    saturationcurve         = Element_FindCurve(el,"s_l") ;
+    relativepermliqcurve    = Element_FindCurve(el,"kl_r") ;
+    #ifdef E_AIR
+    relativepermgascurve    = Element_FindCurve(el,"kg_r") ;
+    #endif
+    molarvolumeofcshcurve   = Element_FindCurve(el,"v_csh") ;
+    #ifdef E_CHLORINE
+    adsorbedchloridecurve_a = Element_FindCurve(el,"alpha") ;
+    adsorbedchloridecurve_b = Element_FindCurve(el,"beta") ;
+    #endif
+  }
+  
   int SetModelProperties(){
     CopyCodeNameOfModel("MyDuracem");
     CopyShortTitle(TITLE) ;
@@ -1710,8 +1701,8 @@ struct MyDuracem : public UserModel_t<MPM_t> {
       }
     #endif
   
-    SetComputePropertyIndex(&pm);
-    SetComputeMaterialProperties(&GetProperties);
+    //SetComputePropertyIndex(&pm);
+    //SetComputeMaterialProperties(&GetProperties);
     
     UseFVM();
   
@@ -1728,7 +1719,7 @@ struct MyDuracem : public UserModel_t<MPM_t> {
 
     if(datafile) {
       Material_SetPropertiesToZero(mat,NbOfProp);
-      Material_ScanProperties(mat,datafile,pm) ;
+      Material_ScanProperties(mat,datafile) ;
     }
   
     
@@ -2367,7 +2358,6 @@ struct MyDuracem : public UserModel_t<MPM_t> {
     return(nso) ;
   }
 };
-}
     
     
     
@@ -2702,3 +2692,5 @@ T saturationdegree(T const pc,T const pc3,Curve_t const* curve)
   
   return(sl) ;
 }
+
+} // end of namespace

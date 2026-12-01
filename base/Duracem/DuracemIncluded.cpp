@@ -3,9 +3,16 @@
 c++ -std=c++17 DuracemIncluded.cpp -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lbil-2.14-Release -DBASENAME="MyDuracem" -fpermissive
 */
 
+#include <bil/BilConfig.h>
+
+#ifdef HAVE_AUTODIFF
+#define USE_AUTODIFF ((bool) Element_GetProperty(el)[20])
+//#define USE_AUTODIFF false
+#endif
+
 #include <bil/bil.h>
 
-#include "MyDuracem.cpp"
+#include "MyDuracem.hpp"
 
 int main()
 {
@@ -28,13 +35,13 @@ int main()
   Models_t* models = DataSet_GetModels(d);
   Module_t* modul = DataSet_GetModule(d);
   
-  MyDuracem::MyDuracem mod0;
-  Model_t* mod1;
-  
   Session_Open();
   
   Units_EmplaceBack(units,"Length","decimeter");
   Units_EmplaceBack(units,"Mass","hectogram");
+  
+  MyDuracem::MyDuracem mod0;
+  Model_t* mod1;
 
   Geometry_Set(geom,1,"plane");
   

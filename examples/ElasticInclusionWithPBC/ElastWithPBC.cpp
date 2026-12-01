@@ -1,11 +1,5 @@
 /* compilation:
-
 c++ -std=c++17 ElastWithPBC.cpp -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lbil-2.14-Release -DBASENAME=" " -fpermissive
-
-or if petsc and mpi are included in the library, use:
-mpic++ -std=c++17 Elast.cpp -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lbil-2.13-Debug -DBASENAME=" " -fpermissive -lpetsc_real -g
-or
-c++ -std=c++17 Elast.cpp -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lbil-2.14-Release -DBASENAME=" " -fpermissive -lpetsc_real -lmpi_cxx -lmpi
 */
 
 #include <bil/bil.h>

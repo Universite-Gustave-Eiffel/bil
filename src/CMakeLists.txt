@@ -28,6 +28,7 @@ set_extralibs(BIL_EXTRALIBS BILEXTRALIBS_INSTALL_RPATH)
 # -------------------------------------
 
 unset(BIL_EXTERNLIBS)
+unset(BIL_EXTERNINCS)
 if(ENABLE_OPENMP)
   find_package(OpenMP)
   if(OpenMP_FOUND)
@@ -35,8 +36,16 @@ if(ENABLE_OPENMP)
     set(HAVE_OPENMP TRUE)
     #target_link_libraries(${BIL_EXE} OpenMP::OpenMP_C)
     list(APPEND BIL_EXTERNLIBS OpenMP::OpenMP_C)
+    # the sources are compiled as C++
+    if(TARGET OpenMP::OpenMP_CXX)
+      list(APPEND BIL_EXTERNLIBS OpenMP::OpenMP_CXX)
+    endif()
   else()
     Message(STATUS "Compiler doesn't support OpenMP.")
+    if(APPLE)
+      Message(STATUS "On macOS, Apple Clang has no OpenMP: install libomp (brew install libomp) "
+                     "and configure with -DOpenMP_ROOT=$(brew --prefix libomp), or use GCC.")
+    endif()
   endif()
 endif()
 
@@ -81,6 +90,11 @@ if(ENABLE_AUTODIFF)
     set(HAVE_AUTODIFF TRUE)
   else()
     Message(FATAL ERROR "Compiler doesn't support autodiff.")
+    Message("Execute the following steps (assuming you are in the root of the source code)")
+    Message("cd src/Libraries/autodiff/ForTheRecord/autodiff-main")
+    Message("mkdir .build && cd .build")
+    Message("cmake ..")
+    Message("sudo make install")
   endif()
   
   find_package(Eigen3 REQUIRED)
@@ -95,7 +109,10 @@ endif()
 if(ENABLE_FLTK)
   # first, try to use fltk-config for fltk >= 1.3 (FindFLTK is buggy on Unix,
   # where e.g. xft and xinerama options are not dealt with)
-  find_program(FLTK_CONFIG_SCRIPT fltk-config)
+  # (fltk-config is a shell script: not usable from CMake on native Windows)
+  if(NOT WIN32)
+    find_program(FLTK_CONFIG_SCRIPT fltk-config)
+  endif()
   if(FLTK_CONFIG_SCRIPT)
     execute_process(COMMAND ${FLTK_CONFIG_SCRIPT} --api-version
                     OUTPUT_VARIABLE FLTK_VERSION)
@@ -128,8 +145,8 @@ if(ENABLE_FLTK)
     endif()
   endif()
   # workaround for Fedora/Suse messing up fltk-config (see issue #417)
-  if(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
-    string(REGEX MATCH "X11" FLTK_X11 ${FLTK_LIBRARIES})
+  if(CMAKE_SYSTEM_NAME MATCHES "Linux")
+    string(REGEX MATCH "X11" FLTK_X11 "${FLTK_LIBRARIES}")
     if(NOT FLTK_X11)
       Message(STATUS "The library FLTK_X11 is not found")
       find_package(X11)
@@ -152,6 +169,7 @@ if(ENABLE_PETSC)
     set(HAVE_PETSC TRUE)
     #target_link_libraries(${BIL_EXE} ${PETSC_LIBS})
     list(APPEND BIL_EXTERNLIBS ${PETSC_LIBS})
+    list(APPEND BIL_EXTERNINCS ${PETSC_INC})
     #list(APPEND EXTERNAL_LIBRARIES ${PETSC_LIBS})
     #list(APPEND EXTERNAL_INCLUDES ${PETSC_INC})
   else()
@@ -165,9 +183,8 @@ endif()
 
 
 if(ENABLE_BLAS)
-  # use the standard cmake tests,
-  # which require a working Fortran compiler
-  enable_language(Fortran)
+  # use the standard cmake tests (they work with C only; on macOS the
+  # Accelerate framework is found, on Windows use e.g. mingw-w64-openblas)
   find_package(BLAS)
   if(BLAS_FOUND)
     Message(STATUS "Compiler supports Blas.")
@@ -181,9 +198,7 @@ endif()
 
 
 if(ENABLE_LAPACK)
-  # use the standard cmake tests,
-  # which require a working Fortran compiler
-  enable_language(Fortran)
+  # use the standard cmake tests (they work with C only)
   find_package(LAPACK)
   if(LAPACK_FOUND)
     Message(STATUS "Compiler supports Lapack.")
@@ -204,6 +219,7 @@ if(ENABLE_SUPERLU)
     set(HAVE_SUPERLU TRUE)
     #target_link_libraries(${BIL_EXE} ${SUPERLU_LIB})
     list(APPEND BIL_EXTERNLIBS ${SUPERLU_LIB})
+    list(APPEND BIL_EXTERNINCS ${SUPERLU_INC})
   else()
     Message(STATUS "Compiler doesn't support SuperLU.")
   endif()
@@ -216,6 +232,12 @@ Message("External libraries (src) = ${BIL_EXTERNLIBS}")
 # ----------------
 include(DirsAndSourcesOfBil)
 dirs_and_sources_of_bil(BIL_DIRSALL BIL_SRCALL BIL_SRCMAIN)
+
+# Fortran sources are only built when a Fortran compiler is available
+if(NOT CMAKE_Fortran_COMPILER)
+  list(FILTER BIL_SRCALL EXCLUDE REGEX "\\.[fF](90)?$")
+  Message(STATUS "No Fortran compiler: the Fortran sources are skipped.")
+endif()
 
 
 #[[
@@ -241,12 +263,39 @@ set_target_properties(${BIL_LIB}
   LIBRARY_OUTPUT_DIRECTORY ${BIL_LIBDIR}
 )
 
+if(BIL_WINDOWS)
+  # DLL next to the executable, import library in lib, no "lib" prefix
+  # (BilWrap.jl/deps/build.jl expects bil-<version>-<type>.dll).
+  # With MinGW's ld all the symbols are exported by default: no __declspec needed.
+  set_target_properties(${BIL_LIB}
+    PROPERTIES 
+    PREFIX ""
+    RUNTIME_OUTPUT_DIRECTORY ${BIL_DLLDIR}
+    ARCHIVE_OUTPUT_DIRECTORY ${BIL_LIBDIR}
+  )
+endif()
+
 target_link_libraries(${BIL_LIB} PRIVATE ${BIL_EXTERNLIBS} ${BIL_EXTRALIBS})
 
+# Headers of the external libraries (PETSc, SuperLU) outside the system
+# directories, e.g. Homebrew, MSYS2 or a custom prefix. PUBLIC so that the
+# executable and the julia wrapper get them too.
+if(BIL_EXTERNINCS)
+  list(REMOVE_DUPLICATES BIL_EXTERNINCS)
+  target_include_directories(${BIL_LIB} SYSTEM PUBLIC ${BIL_EXTERNINCS})
+endif()
+
+set(BIL_INSTALL_PERMISSIONS OWNER_READ OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+
 install(TARGETS ${BIL_LIB}
-  DESTINATION ${BIL_INSTALL_FULL_LIBDIR}
-  PERMISSIONS OWNER_READ OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
-  LIBRARY OPTIONAL)
+  LIBRARY DESTINATION ${BIL_INSTALL_FULL_LIBDIR}
+          PERMISSIONS ${BIL_INSTALL_PERMISSIONS}
+          OPTIONAL
+  RUNTIME DESTINATION ${BIL_INSTALL_FULL_DLLDIR}
+          PERMISSIONS ${BIL_INSTALL_PERMISSIONS}
+          OPTIONAL
+  ARCHIVE DESTINATION ${BIL_INSTALL_FULL_LIBDIR}
+          OPTIONAL)
 
 
 
@@ -291,8 +340,12 @@ target_compile_features(${BIL_EXE}
 #)
 
 
+# The target is named <lib>.exe; the file is <lib>.exe on every platform
+# (CMake would otherwise produce <lib>.exe.exe on Windows).
 set_target_properties(${BIL_EXE}
   PROPERTIES 
+  OUTPUT_NAME ${BIL_LIB}
+  SUFFIX ".exe"
   INSTALL_RPATH "${BIL_INSTALL_FULL_LIBDIR};${BILEXTRALIBS_INSTALL_RPATH}"
   RUNTIME_OUTPUT_DIRECTORY ${BIL_BINDIR}
 )
@@ -310,32 +363,49 @@ feature_summary(INCLUDE_QUIET_PACKAGES DESCRIPTION "Found packages:" WHAT ALL)
 
 
 
-target_link_options(${BIL_EXE}
-  PUBLIC "-O3 -g -gdwarf-3"
-)
+# One option per list item (a single quoted string is not split into options)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_link_options(${BIL_EXE}
+    PUBLIC -O3 -g -gdwarf-3
+  )
+endif()
 
 install(TARGETS ${BIL_EXE}
   DESTINATION ${BIL_INSTALL_FULL_BINDIR}
-  PERMISSIONS OWNER_READ OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
+  PERMISSIONS ${BIL_INSTALL_PERMISSIONS}
   RUNTIME OPTIONAL)
 
 
 
 
-# Enable RPATH for installed binaries
-set(CMAKE_SKIP_INSTALL_RPATH FALSE)
-# Ensure RPATH is not cleared when installing
-set(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
-# Force the binary to always look in the relative "lib" directory where it's installed
-set(CMAKE_INSTALL_RPATH ${BIL_LIBDIR})
-# Automatically add directories outside the build tree to the install RPATH
-# (This ensures it finds /usr/local/lib without needing ldconfig)
-set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
+# Enable RPATH for installed binaries (Linux and macOS; Windows has no RPATH)
+if(UNIX)
+  set(CMAKE_SKIP_INSTALL_RPATH FALSE)
+  # Ensure RPATH is not cleared when installing
+  set(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
+  # Force the binary to always look in the relative "lib" directory where it's installed
+  set(CMAKE_INSTALL_RPATH ${BIL_LIBDIR})
+  # Automatically add directories outside the build tree to the install RPATH
+  # (This ensures it finds /usr/local/lib without needing ldconfig;
+  # on macOS the RPATH entries are resolved through @rpath)
+  set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
+endif()
 
 
-install(CODE
-  "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ${BIL_INSTALL_FULL_BINDIR}/${BIL_EXE} ${BIL_INSTALL_FULL_BINDIR}/bil)"
-)
+# Short name "bil" for the installed executable:
+# a symbolic link on Unix, a copy on Windows (symlinks need special privileges there).
+if(BIL_WINDOWS)
+  install(CODE
+    "execute_process(COMMAND ${CMAKE_COMMAND} -E copy_if_different \"\$ENV{DESTDIR}${BIL_INSTALL_FULL_BINDIR}/${BIL_LIB}.exe\" \"\$ENV{DESTDIR}${BIL_INSTALL_FULL_BINDIR}/bil.exe\")"
+  )
+else()
+  install(CODE
+    "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ${BIL_LIB}.exe \"\$ENV{DESTDIR}${BIL_INSTALL_FULL_BINDIR}/bil\")"
+  )
+endif()
+#install(CODE
+#  "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ${BIL_INSTALL_FULL_BINDIR}/${BIL_EXE} ${BIL_INSTALL_FULL_BINDIR}/bil)"
+#)
  
 
 

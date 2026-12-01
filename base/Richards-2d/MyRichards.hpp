@@ -1,10 +1,5 @@
-#ifdef HAVE_AUTODIFF
-#define USE_AUTODIFF true
-#endif
-
 #define TITLE   "Richards Equation (3D)"
 #define AUTHORS "Dangla"
-
 
 /* Nb of equations */
 #define NEQ     (1)
@@ -77,6 +72,32 @@ using Values_d = Values_t<double> ;
 
 
 struct MPM_t: public MaterialPointMethod_t<Values_t> {
+  private:
+  std::array<double,3> MacroGrad(Element_t* el,double t){
+    Parameters_t param = ((Parameters_t*) Element_GetProperty(el))[0] ;
+    Functions_t* fcts = Material_GetFunctions(Element_GetMaterial(el)) ;
+    Function_t*  fct = Functions_GetFunction(fcts) ;
+    int nf = Functions_GetNbOfFunctions(fcts) ;
+    double  f[3] = {0,0,0} ;
+    std::array<double,3> macrograd;
+    
+    for(int i = 0 ; i < 3 ; i++) {
+      double& fctindex = param.MacroFunctionIndex[i] ;
+      int idx = (int) floor(fctindex + 0.5) ;
+    
+      if(0 < idx && idx < nf + 1) {
+        Function_t* macrogradfct = fct + idx - 1 ;
+      
+        f[i] = Function_ComputeValue(macrogradfct,t) ;
+      }
+        
+      macrograd[i] = param.MacroGradient[i] * f[i] ;
+    }
+    
+    return(macrograd);
+  }
+  
+  public:
   MaterialPointMethod_SetInputs_t<Values_t> SetInputs;
   template<typename T>
   MaterialPointMethod_Integrate_t<Values_t,T> Integrate;
@@ -95,10 +116,6 @@ struct MPM_t: public MaterialPointMethod_t<Values_t> {
   }
 } ;
 
-}
-
-using namespace BaseName();
-
 
 /* Material properties */
 #define SATURATION_CURVE       (Element_GetCurve(el))
@@ -106,83 +123,6 @@ using namespace BaseName();
 
 #define SaturationDegree(pc)                Curve_ComputeValue(SATURATION_CURVE,pc)
 #define RelativePermeabilityToLiquid(pc)    Curve_ComputeValue(RELATIVEPERM_CURVE,pc)
-
-static double macrograd[3];
-
-
-/* Functions */
-static int    pm(const char *s) ;
-static void   GetProperties(Element_t*,double) ;
-static double* MacroGrad(Element_t*,double) ;
-
-
-
-double* MacroGrad(Element_t* el,double t)
-{
-  Parameters_t param = ((Parameters_t*) Element_GetProperty(el))[0] ;
-  Functions_t* fcts = Material_GetFunctions(Element_GetMaterial(el)) ;
-  Function_t*  fct = Functions_GetFunction(fcts) ;
-  int nf = Functions_GetNbOfFunctions(fcts) ;
-  double  f[3] = {0,0,0} ;
-    
-  for(int i = 0 ; i < 3 ; i++) {
-    double& fctindex = param.MacroFunctionIndex[i] ;
-    int idx = (int) floor(fctindex + 0.5) ;
-    
-    if(0 < idx && idx < nf + 1) {
-      Function_t* macrogradfct = fct + idx - 1 ;
-      
-      f[i] = Function_ComputeValue(macrogradfct,t) ;
-    }
-        
-    macrograd[i] = param.MacroGradient[i] * f[i] ;
-  }
-    
-  return(macrograd);
-}
-
-
-
-int pm(const char *s) {
-#define Parameters_Index(V)  static_cast<int>(CustomValues_Index(Parameters_t,V,double))
-  if(!strcmp(s,"Gravity")) {
-    return (Parameters_Index(Gravity)) ;
-  } else if(!strcmp(s,"Porosity")) {
-    return (Parameters_Index(Porosity)) ;
-  } else if(!strcmp(s,"LiquidMassDensity")) {
-    return (Parameters_Index(LiquidMassDensity)) ;
-  } else if(!strcmp(s,"IntrinsicPermeability")) {
-    return (Parameters_Index(IntrinsicPermeability)) ;
-  } else if(!strcmp(s,"LiquidViscosity")) {
-    return (Parameters_Index(LiquidViscosity)) ;
-  } else if(!strcmp(s,"ReferenceGasPressure")) {
-    return (Parameters_Index(ReferenceGasPressure)) ;
-  } else if(!strcmp(s,"MacroGradient")) {
-    return(Parameters_Index(MacroGradient[0])) ;
-  } else if(!strncmp(s,"MacroGradient_",14)) {
-    int i = (strlen(s) > 14) ? s[14] - '1' : 0 ;
-    
-    if(i < 0 || i >= 3) i = 0 ;
-    
-    return(Parameters_Index(MacroGradient[0]) + i);
-  } else if(!strcmp(s,"MacroFunctionIndex")) {
-    return(Parameters_Index(MacroFunctionIndex[0])) ;
-  } else if(!strncmp(s,"MacroFunctionIndex_",19)) {
-    int i = (strlen(s) > 19) ? s[19] - '1' : 0 ;
-    
-    if(i < 0 || i >= 3) i = 0 ;
-    
-    return(Parameters_Index(MacroFunctionIndex[0]) + i);
-  } else return(-1) ;
-#undef Parameters_Index
-}
-
-
-
-void GetProperties(Element_t* el,double t)
-{
-}
-
 
 
 int MPM_t::SetTangentMatrix(Element_t* el,double const& t,double const& dt,int const& p,Values_d const& val,Values_d const& dval,int const& k,double* c)
@@ -244,7 +184,7 @@ Values_d* MPM_t::SetInputs(Element_t* el,const double& t,const int& p,double con
   var.ValueAndGradientFEM(el,p,U_LIQ,&val.Pressure_liquid) ;
   
   if(Geometry_IsPeriodic(Element_GetGeometry(el))) {
-    double* grad = MacroGrad(el,t);
+    std::array<double,3> grad = MacroGrad(el,t);
     IntFct_t* intfct = Element_GetIntFct(el) ;
     double* h = IntFct_GetFunctionAtPoint(intfct,p) ;
     double* coor = Element_ComputeCoordinateVector(el,h) ;
@@ -338,13 +278,48 @@ Values_d* MPM_t::Initialize(Element_t* el,double const& t,Values_d& val)
 
 
 
-
-namespace BaseName() {
 struct MyRichards : public UserModel_t<MPM_t> {
   private:
   MPM_t& mpm = GetInstanceOfMaterialPointMethod();
   
   public:
+  
+  int ComputePropertyIndex(const char *s) {
+  #define Parameters_Index(V)  static_cast<int>(CustomValues_Index(Parameters_t,V,double))
+    if(!strcmp(s,"Gravity")) {
+      return (Parameters_Index(Gravity)) ;
+    } else if(!strcmp(s,"Porosity")) {
+      return (Parameters_Index(Porosity)) ;
+    } else if(!strcmp(s,"LiquidMassDensity")) {
+      return (Parameters_Index(LiquidMassDensity)) ;
+    } else if(!strcmp(s,"IntrinsicPermeability")) {
+      return (Parameters_Index(IntrinsicPermeability)) ;
+    } else if(!strcmp(s,"LiquidViscosity")) {
+      return (Parameters_Index(LiquidViscosity)) ;
+    } else if(!strcmp(s,"ReferenceGasPressure")) {
+      return (Parameters_Index(ReferenceGasPressure)) ;
+    } else if(!strcmp(s,"MacroGradient")) {
+      return(Parameters_Index(MacroGradient[0])) ;
+    } else if(!strncmp(s,"MacroGradient_",14)) {
+      int i = (strlen(s) > 14) ? s[14] - '1' : 0 ;
+    
+      if(i < 0 || i >= 3) i = 0 ;
+    
+      return(Parameters_Index(MacroGradient[0]) + i);
+    } else if(!strcmp(s,"MacroFunctionIndex")) {
+      return(Parameters_Index(MacroFunctionIndex[0])) ;
+    } else if(!strncmp(s,"MacroFunctionIndex_",19)) {
+      int i = (strlen(s) > 19) ? s[19] - '1' : 0 ;
+    
+      if(i < 0 || i >= 3) i = 0 ;
+    
+      return(Parameters_Index(MacroFunctionIndex[0]) + i);
+    } else return(-1) ;
+  #undef Parameters_Index
+  }
+  
+  void ComputeMaterialProperties(Element_t* el,double t){}
+  
   int SetModelProperties(){
     CopyCodeNameOfModel("MyRichards");
     CopyShortTitle(TITLE) ;
@@ -355,8 +330,8 @@ struct MyRichards : public UserModel_t<MPM_t> {
     CopyNameOfEquation(E_LIQ, "liq") ;
     CopyNameOfUnknown(U_P_L,"p_l") ;
     
-    SetComputePropertyIndex(&pm);
-    SetComputeMaterialProperties(&GetProperties);
+    //SetComputePropertyIndex(&pm);
+    //SetComputeMaterialProperties(&GetProperties);
     UseFEM();
     return(0) ;
   }
@@ -369,7 +344,7 @@ struct MyRichards : public UserModel_t<MPM_t> {
       /* Par defaut tout a 0 */
       Material_SetPropertiesToZero(mat,NbOfProp);
 
-      Material_ScanProperties(mat,datafile,pm) ;
+      Material_ScanProperties(mat,datafile,NULL) ;
     }
   
     return(NbOfProp) ;
