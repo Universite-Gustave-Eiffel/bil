@@ -4,7 +4,7 @@
 
 
 /* Forward declarations */
-struct SharedMS_t; //typedef struct SharedMS_t     SharedMS_t ;
+struct SharedMS_t;
 
 
 //extern int SharedMS_CurrentThreadId(void) ;
@@ -51,9 +51,23 @@ struct SharedMS_t; //typedef struct SharedMS_t     SharedMS_t ;
  */
 
 
-#define SharedMS_NbOfLogicalCores \
-        get_nprocs()
-        //sysconf(_SC_NPROCESSORS_ONLN)
+#if defined(_WIN32)
+  /* Windows (MinGW-w64): the environment variable NUMBER_OF_PROCESSORS is
+   * always set by Windows. <windows.h> is deliberately not included: it
+   * defines macros (pascal, near, far, small, ...) which clash with Bil's names,
+   * e.g. the member "pascal" of InternationalSystemOfUnits. */
+  #define SharedMS_NbOfLogicalCores \
+          ((getenv("NUMBER_OF_PROCESSORS") != NULL && atoi(getenv("NUMBER_OF_PROCESSORS")) > 0) ? \
+           atoi(getenv("NUMBER_OF_PROCESSORS")) : 1)
+#elif defined(__linux__)
+  #define SharedMS_NbOfLogicalCores \
+          get_nprocs()
+          //((int) sysconf(_SC_NPROCESSORS_ONLN))
+#else
+  /* macOS, BSD, ... */
+  #define SharedMS_NbOfLogicalCores \
+          ((int) sysconf(_SC_NPROCESSORS_ONLN))
+#endif
 
 
 
@@ -116,5 +130,8 @@ struct SharedMS_t {
 
 
 #include <unistd.h>
-#include <sys/sysinfo.h>
+#include <stdlib.h>
+#if defined(__linux__)
+  #include <sys/sysinfo.h>
+#endif
 #endif

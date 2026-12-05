@@ -244,14 +244,14 @@ void (LDUSKLFormat_PrintMatrix)(LDUSKLFormat_t* a,size_t n,const char* keyword)
   fprintf(stdout,"\n") ;
   
   fprintf(stdout,"LDU matrix:\n") ;
-  fprintf(stdout,"n_col = %lu nnz = %lu\n",n,nnz) ;
+  fprintf(stdout,"n_col = %zu nnz = %zu\n",n,nnz) ;
 
   fprintf(stdout,"\n") ;
   
   fprintf(stdout,"diagonal \"diag\" diag: val\n") ;
   
   for(size_t irow = 0 ; irow < n ; irow++) {
-    fprintf(stdout,"diag %lu: % e\n",irow,d[irow]) ;
+    fprintf(stdout,"diag %zu: % e\n",irow,d[irow]) ;
   }
   
   fprintf(stdout,"\n") ;
@@ -265,7 +265,7 @@ void (LDUSKLFormat_PrintMatrix)(LDUSKLFormat_t* a,size_t n,const char* keyword)
   for(size_t jcol = 1 ; jcol < n ; jcol++) {
     double* p ;
     
-    fprintf(stdout,"col %lu:",jcol) ;
+    fprintf(stdout,"col %zu:",jcol) ;
     
     for(p = u[jcol - 1] ; p < u[jcol] ; p++) {
       int irow = jcol - (u[jcol] - p) ;
@@ -282,7 +282,7 @@ void (LDUSKLFormat_PrintMatrix)(LDUSKLFormat_t* a,size_t n,const char* keyword)
   for(size_t irow = 1 ; irow < n ; irow++) {
     double* p ;
     
-    fprintf(stdout,"row %lu:",irow) ;
+    fprintf(stdout,"row %zu:",irow) ;
     
     for(p = l[irow - 1] ; p < l[irow] ; p++) {
       int jcol = irow - (l[irow] - p) ;

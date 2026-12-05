@@ -56,7 +56,7 @@ OutputFiles_t*   (OutputFiles_Create)(char* filename,size_t n_dates,size_t n_poi
       OutputFile_t* outputfile = (OutputFile_t*) Mry_New(OutputFile_t,n_dates) ;
       
       for(size_t i = 0 ; i < n_dates ; i++) {
-        sprintf(name,"%s.t%lu",filename,i) ;
+        sprintf(name,"%s.t%zu",filename,i) ;
         
         {
           OutputFile_t* opf = OutputFile_Create(name) ;
@@ -87,7 +87,7 @@ OutputFiles_t*   (OutputFiles_Create)(char* filename,size_t n_dates,size_t n_poi
       OutputFile_t* outputfile = (OutputFile_t*) Mry_New(OutputFile_t,n_points) ;
       
       for(size_t i = 0 ; i < n_points ; i++) {
-        sprintf(name,"%s.p%lu",filename,i+1) ;
+        sprintf(name,"%s.p%zu",filename,i+1) ;
         
         {
           OutputFile_t* opf = OutputFile_Create(name) ;

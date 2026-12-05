@@ -272,10 +272,10 @@ void Residu_PrintResidu(Residu_t* residu,const char* keyword)
     
     fprintf(stdout,"\n") ;
     fprintf(stdout,"residu:\n") ;
-    fprintf(stdout,"n = %lu\n",n_col) ;
+    fprintf(stdout,"n = %zu\n",n_col) ;
             
     for(size_t i = 0 ; i < n_col ; i++) {
-      fprintf(stdout,"res %lu: % e\n",i,rhs[i]) ;
+      fprintf(stdout,"res %zu: % e\n",i,rhs[i]) ;
     }
     
   #ifdef HAVE_PETSC

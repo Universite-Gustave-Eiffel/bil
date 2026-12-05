@@ -203,10 +203,8 @@ int   Curves_ReadCurves(Curves_t* curves,const char* dline)
   
   
   /* Allocate memory for the curves */
-  {
-    int i ;
-    
-    for(i = 0 ; i < n_curves ; i++) {
+  {    
+    for(int i = 0 ; i < n_curves ; i++) {
       Curve_t* cb_i = Curves_GetCurve(curves) + Curves_GetNbOfCurves(curves) + i ;
       Curve_t* cb   = Curve_Create(n_points) ;
     
@@ -238,14 +236,13 @@ int   Curves_ReadCurves(Curves_t* curves,const char* dline)
       if(line) {
         char xlabel[Curve_MaxLengthOfCurveName] ;
         char* c ;
-        int i ;
         
         /* Save the label of x-axis */
         strcpy(xlabel,line) ;
             
         if((c = strchr(xlabel,'('))) c[0] = '\0' ;
       
-        for(i = 0 ; i < n_curves ; i++) {
+        for(int i = 0 ; i < n_curves ; i++) {
           Curve_t* cb_i = Curves_GetCurve(curves) + Curves_GetNbOfCurves(curves) + i ;
           char* xname = Curve_GetNameOfXAxis(cb_i) ;
           char* yname = Curve_GetNameOfYAxis(cb_i) ;
@@ -273,9 +270,9 @@ int   Curves_ReadCurves(Curves_t* curves,const char* dline)
   /* Read the x-values and y-values */
   {
     double a_1,a_2 ;
-    char *line ;
-    FILE   *fict = CurvesFile_OpenFile(curvesfile,"r") ;
-    int i ;
+    char* line ;
+    /* Open the file in binary mode to avoid text mode conversions on windows */
+    FILE* fict = CurvesFile_OpenFile(curvesfile,"rb") ;
     
     do {
       CurvesFile_StoreFilePosition(curvesfile) ;
@@ -285,15 +282,11 @@ int   Curves_ReadCurves(Curves_t* curves,const char* dline)
     } while((line) && (line[0] == '#')) ;
       
     CurvesFile_MoveToStoredFilePosition(curvesfile) ;
-  
-    /* Set position in the file */
-    /* CurvesFile_MoveToFilePositionStartingInputData(curvesfile) ; */
 
   
     /* Read x and y */
-    for(i = 0 ; i < n_points ; i++) {
+    for(int i = 0 ; i < n_points ; i++) {
       double x ;
-      int j ;
       
       fscanf(fict,"%le",&x) ;
     
@@ -303,7 +296,7 @@ int   Curves_ReadCurves(Curves_t* curves,const char* dline)
         a_2 = x ;
       }
     
-      for(j = 0 ; j < n_curves ; j++) {
+      for(int j = 0 ; j < n_curves ; j++) {
         Curve_t* cb_j = Curves_GetCurve(curves) + Curves_GetNbOfCurves(curves) + j ;
         double* y = Curve_GetYValue(cb_j) + i ;
         char fmt[] = "%*[" CurvesFile_FieldDelimiters "] %le" ;
@@ -313,7 +306,7 @@ int   Curves_ReadCurves(Curves_t* curves,const char* dline)
     }
   
     /* The same first and last points for all the curves */
-    for(i = 0 ; i < n_curves ; i++) {
+    for(int i = 0 ; i < n_curves ; i++) {
       Curve_t *cb_i = Curves_GetCurve(curves) + Curves_GetNbOfCurves(curves) + i ;
     
       Curve_GetXRange(cb_i)[0] = a_1 ;

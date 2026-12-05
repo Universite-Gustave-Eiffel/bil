@@ -573,7 +573,7 @@ void (Mesh_WriteGraph)(Mesh_t* mesh,const char* nom,const char* format)
     size_t    n_no = Mesh_GetNbOfNodes(mesh) ;
     size_t    nnz  = Graph_GetNbOfEdges(graph) ;
     
-    fprintf(fic_graph,"%lu %lu\n",n_no,nnz) ;
+    fprintf(fic_graph,"%zu %zu\n",n_no,nnz) ;
   }
 
 
@@ -588,7 +588,7 @@ void (Mesh_WriteGraph)(Mesh_t* mesh,const char* nom,const char* format)
       for(int i = 0 ; i < degree ; i++) {
         size_t jn = list[i] ;
         
-        if(jn < in) fprintf(fic_graph,"%lu %lu\n",in+1,jn+1) ;
+        if(jn < in) fprintf(fic_graph,"%zu %zu\n",in+1,jn+1) ;
       }
     }
     
@@ -603,7 +603,7 @@ void (Mesh_WriteGraph)(Mesh_t* mesh,const char* nom,const char* format)
       for(int i = 0 ; i < degree ; i++) {
         size_t jn = list[i] ;
         
-        fprintf(fic_graph,"%lu ",jn+1) ;
+        fprintf(fic_graph,"%zu ",jn+1) ;
       }
       fprintf(fic_graph,"\n") ;
     }
@@ -1858,7 +1858,7 @@ void (Mesh_ReadInline1d)(Mesh_t* mesh,char* str)
   /* Nb of elements */
   {    
     for(int i = 0 ; i < npt - 1 ; i++) {
-      str += String_Scan(str,"%lu",ne + i) ;
+      str += String_Scan(str,"%zu",ne + i) ;
     }
   }
   
@@ -2025,14 +2025,14 @@ void (Mesh_ReadFormatGmsh_1)(Mesh_t* mesh,const char* name)
   {
     size_t n_no_lu ;
     
-    fscanf(strfile,"%lu",&n_no_lu) ;
+    fscanf(strfile,"%zu",&n_no_lu) ;
     
     n_no = 0 ;
     for(size_t i = 0 ; i < n_no_lu ; i++) {
       size_t n ;
       
       /* le numero du noeud */
-      fscanf(strfile,"%lu",&n) ;
+      fscanf(strfile,"%zu",&n) ;
       if(n_no < n) n_no = n ;
       /* on lit le reste de la ligne */
       if(fgets(line,sizeof(line),strfile) == NULL) {
@@ -2061,7 +2061,7 @@ void (Mesh_ReadFormatGmsh_1)(Mesh_t* mesh,const char* name)
     size_t n_el_lu ;
 
     /* nombre d'elements lus */
-    fscanf(strfile,"%lu",&n_el_lu) ;
+    fscanf(strfile,"%zu",&n_el_lu) ;
     
     n_el = 0 ;
     n_c = 0 ;
@@ -2070,14 +2070,14 @@ void (Mesh_ReadFormatGmsh_1)(Mesh_t* mesh,const char* name)
       size_t nn ;
       
       /* le numero d'element */
-      fscanf(strfile,"%lu",&n) ;
+      fscanf(strfile,"%zu",&n) ;
       if(n_el < n) n_el = n ;
       /* on lit le reste de la ligne */
       if(fgets(line,sizeof(line),strfile) == NULL) {
         fprintf(stdout,"erreur ou fin de fichier\n") ;
       }
       /* elm_type, identificateurs et nb de noeuds */
-      sscanf(line,"%*d %*d %*d %lu",&nn) ;
+      sscanf(line,"%*d %*d %*d %zu",&nn) ;
       n_c += nn ;
     }
   }
@@ -2114,7 +2114,7 @@ void (Mesh_ReadFormatGmsh_1)(Mesh_t* mesh,const char* name)
     fscanf(strfile,"%s",mot) ;
     
     /* nombre de noeuds */
-    fscanf(strfile,"%lu",&n_no_lu) ;
+    fscanf(strfile,"%zu",&n_no_lu) ;
     
     for(size_t i = 0 ; i < n_no_lu ; i++) {
       int n ;
@@ -2149,7 +2149,7 @@ void (Mesh_ReadFormatGmsh_1)(Mesh_t* mesh,const char* name)
     fscanf(strfile,"%s",mot) ;
     
     /* nombre d'elements */
-    fscanf(strfile,"%lu",&n_el_lu) ;
+    fscanf(strfile,"%zu",&n_el_lu) ;
     
     /* les elements */
     n_c = 0 ;
@@ -2161,7 +2161,7 @@ void (Mesh_ReadFormatGmsh_1)(Mesh_t* mesh,const char* name)
       int type ;
       
       /* le numero d'element */
-      fscanf(strfile,"%lu",&n) ; n -= 1 ;
+      fscanf(strfile,"%zu",&n) ; n -= 1 ;
       /* elm_type */
       fscanf(strfile,"%d",&type) ;
       /* identificateurs et nb de noeuds */
@@ -2234,14 +2234,14 @@ void (Mesh_ReadFormatGmsh_2)(Mesh_t* mesh,const char* nom_msh)
   {
     size_t  nb_nodes ;
     
-    fscanf(fic_msh,"%lu",&nb_nodes) ;
+    fscanf(fic_msh,"%zu",&nb_nodes) ;
     
     n_no = 0 ;
     for(size_t i = 0 ; i < nb_nodes ; i++) {
       size_t n ;
       
       /* le numero du noeud */
-      fscanf(fic_msh,"%lu",&n) ;
+      fscanf(fic_msh,"%zu",&n) ;
       
       if(n_no < n) n_no = n ;
       
@@ -2267,7 +2267,7 @@ void (Mesh_ReadFormatGmsh_2)(Mesh_t* mesh,const char* nom_msh)
   {
     size_t nb_elements ;
     
-    fscanf(fic_msh,"%lu",&nb_elements) ;
+    fscanf(fic_msh,"%zu",&nb_elements) ;
     
     /* calcul de n_el et de n_c */
     n_el = 0 ;
@@ -2277,7 +2277,7 @@ void (Mesh_ReadFormatGmsh_2)(Mesh_t* mesh,const char* nom_msh)
       int elm_type ;
       
       /* le numero d'element */
-      fscanf(fic_msh,"%lu",&n) ;
+      fscanf(fic_msh,"%zu",&n) ;
       
       if(n_el < n) n_el = n ;
       
@@ -2328,7 +2328,7 @@ void (Mesh_ReadFormatGmsh_2)(Mesh_t* mesh,const char* nom_msh)
     
     fscanf(fic_msh,"%s",mot) ;
     /* nombre de noeuds */
-    fscanf(fic_msh,"%lu",&nb_nodes) ;
+    fscanf(fic_msh,"%zu",&nb_nodes) ;
   
 
     for(size_t i = 0 ; i < nb_nodes ; i++) {
@@ -2363,7 +2363,7 @@ void (Mesh_ReadFormatGmsh_2)(Mesh_t* mesh,const char* nom_msh)
     
     fscanf(fic_msh,"%s",mot) ;
     /* nombre d'elements */
-    fscanf(fic_msh,"%lu",&nb_elements) ;
+    fscanf(fic_msh,"%zu",&nb_elements) ;
 
 
     n_c = 0 ;
@@ -2374,7 +2374,7 @@ void (Mesh_ReadFormatGmsh_2)(Mesh_t* mesh,const char* nom_msh)
       char regionname[Region_MaxLengthOfRegionName] ;
       
       /* le numero d'element */
-      fscanf(fic_msh,"%lu",&n) ;
+      fscanf(fic_msh,"%zu",&n) ;
       if(n > 0) n -= 1 ;
       
       /* elm_type */
@@ -2590,7 +2590,7 @@ void (Mesh_ReadFormatCesar)(Mesh_t* mesh,const char* nom)
       arret("pas de COOR !\n") ;
     }
     
-    fscanf(fic_ces,"%*d %*d %lu %*d",&n_no) ;
+    fscanf(fic_ces,"%*d %*d %zu %*d",&n_no) ;
     
     Mesh_GetNbOfNodes(mesh) = n_no ;
     
@@ -2615,12 +2615,12 @@ void (Mesh_ReadFormatCesar)(Mesh_t* mesh,const char* nom)
       arret("pas de ELEM !\n") ;
     }
     
-    fscanf(fic_ces,"%*d %*d %lu %*d",&n_el) ;
+    fscanf(fic_ces,"%*d %*d %zu %*d",&n_el) ;
     
     /* The nb of connectivities is the last integer */
     {      
       for(size_t i = 0 ; i < n_el + 1 ; i++) {
-        fscanf(fic_ces,"%lu",&n_c) ;
+        fscanf(fic_ces,"%zu",&n_c) ;
       }
     }
     
@@ -2705,7 +2705,7 @@ void (Mesh_ReadFormatCesar)(Mesh_t* mesh,const char* nom)
       
       Element_GetPointerToNode(el + i) = p_node + n_c ;
       
-      fscanf(fic_ces,"%lu",&n_c) ;
+      fscanf(fic_ces,"%zu",&n_c) ;
       
       nn = n_c - j ;
       
@@ -2994,141 +2994,6 @@ unsigned short int gmsh_DimElement(int type)
 
 
 
-
-/* Not used anymore */
-
-
-#if 0
-void ecrit_mail_msh_1(Mesh_t* mesh,const char* nom)
-/* fichier de maillage au format GMSH "nom.msh" */
-{
-  int    i ;
-  char   nom_msh[Mesh_MaxLengthOfFileName] ;
-  FILE*  fic_msh ;
-  
-  sprintf(nom_msh,"%s.msh",nom) ;
-  fic_msh = fopen(nom_msh,"w") ;
-  if(!fic_msh) {
-    arret("erreur a l'ouverture du fichier %s",nom_msh) ;
-  }
-
-  /* Les noeuds */
-  fprintf(fic_msh,"$NOD\n") ;
-  /* nombre de noeuds */
-  fprintf(fic_msh,"%d\n",N_NO) ;
-  for(i=0;i<(int) N_NO;i++) {
-    int    j ;
-    /* le numero du noeud */
-    fprintf(fic_msh,"%d",i+1) ;
-    /* les coordonnees*/
-    for(j=0;j<(int) DIM;j++) fprintf(fic_msh," %e",Node_GetCoordinate(NO + i)[j]) ;
-    for(j=(int) DIM;j<3;j++) fprintf(fic_msh," 0") ;
-    fprintf (fic_msh,"\n") ;
-  }
-  fprintf(fic_msh,"$ENDNOD\n") ;
-
-  /* Les elements */
-  fprintf(fic_msh,"$ELM\n") ;
-  /* nombre d'elements lus */
-  fprintf(fic_msh,"%d\n",N_EL) ;
-  for(i=0;i<(int) N_EL;i++) {
-    int    nn = Element_GetNbOfNodes(EL + i) ;
-    int    imat = Element_GetMaterialIndex(EL + i) ;
-    char*   reg = Element_GetRegionName(EL + i) ;
-    int    dim_el = Element_GetDimension(EL + i) ;
-    int    j ;
-    /* le numero d'element */
-    fprintf(fic_msh,"%d",i+1) ;
-    /* groupe et nb de noeuds par elements */
-    fprintf(fic_msh," %d %d %s %d",gmsh_ElmType(dim_el,nn),imat+1,reg,nn) ;
-    /* numerotation */
-    for(j=0;j<nn;j++) {
-      Node_t* node_j = Element_GetNode(EL + i,j) ;
-      fprintf(fic_msh," %lu",Node_GetNodeIndex(node_j) + 1) ;
-    }
-    fprintf(fic_msh,"\n") ;
-  }
-  fprintf(fic_msh,"$ENDELM\n") ;
-
-  /* fermeture du ficher */
-  fclose(fic_msh) ;
-}
-#endif
-
-
-
-#if 0
-void ecrit_mail_msh_2(Mesh_t* mesh,const char* nom)
-/* fichier de maillage au format GMSH "nom.msh" */
-{
-  int    i ;
-  char   nom_msh[Mesh_MaxLengthOfFileName] ;
-  FILE*  fic_msh ;
-  
-  /* Ouverture de fichier */
-  sprintf(nom_msh,"%s.msh",nom) ;
-  fic_msh = fopen(nom_msh,"w") ;
-  if(!fic_msh) {
-    arret("erreur a l'ouverture du fichier %s",nom_msh) ;
-  }
-
-  /* Le format */
-  fprintf(fic_msh,"$MeshFormat\n") ;
-  fprintf(fic_msh,"2 0 %lu\n",sizeof(double)) ;
-  fprintf(fic_msh,"$EndMeshFormat\n") ;
-
-  /* Les noeuds */
-  fprintf(fic_msh,"$Nodes\n") ;
-  /* nombre de noeuds */
-  fprintf(fic_msh,"%d\n",N_NO) ;
-  for(i=0;i<(int) N_NO;i++) {
-    int    j ;
-    double* x = Node_GetCoordinate(NO + i) ;
-    /* le numero du noeud */
-    fprintf(fic_msh,"%d",i+1) ;
-    /* les coordonnees*/
-    for(j=0;j<(int) DIM;j++) fprintf(fic_msh," %e",x[j]) ;
-    for(j=(int) DIM;j<3;j++) fprintf(fic_msh," 0") ;
-    fprintf (fic_msh,"\n") ;
-  }
-  fprintf(fic_msh,"$EndNodes\n") ;
-
-  /* Les elements */
-  fprintf(fic_msh,"$Elements\n") ;
-  /* nombre d'elements lus */
-  fprintf(fic_msh,"%d\n",N_EL) ;
-  for(i=0;i<(int) N_EL;i++) {
-    int    nn = Element_GetNbOfNodes(EL + i) ;
-    int    imat = Element_GetMaterialIndex(EL + i) ;
-    char*   reg = Element_GetRegionName(EL + i) ;
-    int    dim_el = Element_GetDimension(EL + i) ;
-    int    j ;
-    if(nn > 8) arret("ecrit_mail_msh_2 : trop de noeud") ;
-    /* le numero d'element */
-    fprintf(fic_msh,"%d",i+1) ;
-    /* le type */
-    fprintf(fic_msh," %d",gmsh_ElmType(dim_el,nn)) ;
-    /* 3 tags */
-    fprintf(fic_msh," 3") ;
-    /* physical, elementary, partition */
-    fprintf(fic_msh," %d %s 0",imat+1,reg) ;
-    /* numerotation */
-    for(j=0;j<nn;j++) {
-      Node_t* node_j = Element_GetNode(EL + i,j) ;
-      fprintf(fic_msh," %lu",Node_GetNodeIndex(node_j) + 1) ;
-    }
-    fprintf(fic_msh,"\n") ;
-  }
-  fprintf(fic_msh,"$EndElements\n") ;
-
-  /* fermeture du ficher */
-  fclose(fic_msh) ;
-}
-#endif
-
-
-
-
 #define PRINT(...) \
         fprintf(stdout,__VA_ARGS__)
         //Message_Direct(__VA_ARGS__)
@@ -3189,12 +3054,12 @@ void Mesh_PrintData(Mesh_t* mesh,char* mot)
     PRINT("Mesh:\n") ;
     
     PRINT("\t Nodes:\n") ;
-    PRINT("\t Nb of nodes = %lu\n",n_no) ;
+    PRINT("\t Nb of nodes = %zu\n",n_no) ;
     
     for(size_t i = 0 ; i < n_no ; i++) {
       Node_t* node_i = no + i ;
       int ne = Node_GetNbOfElements(node_i) ;
-      int n = PRINT("\t no(%lu)",i) ;
+      int n = PRINT("\t no(%zu)",i) ;
       int j ;
       
       while(n < c1) n += PRINT(" ") ;
@@ -3210,7 +3075,7 @@ void Mesh_PrintData(Mesh_t* mesh,char* mot)
       if(ne) n += PRINT("  el(") ;
       
       for(j = 0 ; j < ne ; j++) {
-        n += PRINT("%lu",Element_GetElementIndex(Node_GetElement(node_i,j))) ;
+        n += PRINT("%zu",Element_GetElementIndex(Node_GetElement(node_i,j))) ;
         n += PRINT(((j < ne - 1) ? "," : ")")) ;
       }
       
@@ -3219,12 +3084,12 @@ void Mesh_PrintData(Mesh_t* mesh,char* mot)
     
     PRINT("\n") ;
     PRINT("\t Elements:\n") ;
-    PRINT("\t Nb of elements = %lu\n",n_el) ;
+    PRINT("\t Nb of elements = %zu\n",n_el) ;
     
     for(size_t i = 0 ; i < n_el ; i++) {
       Element_t* elt_i = el + i ;
       int nn = Element_GetNbOfNodes(elt_i) ;
-      int n = PRINT("\t el(%lu)",i) ;
+      int n = PRINT("\t el(%zu)",i) ;
       int j ;
       
       while(n < c1) n += PRINT(" ") ;
@@ -3242,7 +3107,7 @@ void Mesh_PrintData(Mesh_t* mesh,char* mot)
       n += PRINT("  no(") ;
       
       for(j = 0 ; j < nn ; j++) {
-        n += PRINT("%lu",Node_GetNodeIndex(Element_GetNode(elt_i,j))) ;
+        n += PRINT("%zu",Node_GetNodeIndex(Element_GetNode(elt_i,j))) ;
         n += PRINT(((j < nn - 1) ? "," : ")")) ;
       }
       
@@ -3274,7 +3139,7 @@ void Mesh_PrintData(Mesh_t* mesh,char* mot)
       char** name_eqn = Element_GetNameOfEquation(elt_i) ;
       int j ;
       
-      PRINT("\t el(%lu): %d nodes\n",i,nn) ;
+      PRINT("\t el(%zu): %d nodes\n",i,nn) ;
       
       PRINT("\t    %d unknowns\n",neq) ;
       
@@ -3314,7 +3179,7 @@ void Mesh_PrintData(Mesh_t* mesh,char* mot)
       int nb_eqn = Node_GetNbOfEquations(node_i) ;
       int j ;
       
-      PRINT("\t no(%lu):\n",i) ;
+      PRINT("\t no(%zu):\n",i) ;
       PRINT("\t    %d unknowns:",nb_unk) ;
       
       for(j = 0 ; j < nb_unk ; j++) {
@@ -3353,7 +3218,7 @@ void Mesh_PrintData(Mesh_t* mesh,char* mot)
       int nb_eqn = Node_GetNbOfEquations(node_i) ;
       int j ;
       
-      PRINT("\t node(%lu):\n",i) ;
+      PRINT("\t node(%zu):\n",i) ;
       PRINT("\t    %d unknowns(col):",nb_unk) ;
       
       for(j = 0 ; j < nb_unk ; j++) {

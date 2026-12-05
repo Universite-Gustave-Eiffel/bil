@@ -279,7 +279,7 @@ char* (TextFile_ReadLineFromCurrentFilePosition)(TextFile_t* textfile,char* line
 }
 
 
-
+#if 0
 size_t TextFile_CountNbOfEatenCharacters(TextFile_t* textfile)
 {
   size_t count = 0 ;
@@ -305,6 +305,7 @@ size_t TextFile_CountNbOfEatenCharacters(TextFile_t* textfile)
   
   return(count) ;
 }
+  #endif
 
 
 

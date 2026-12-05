@@ -78,9 +78,9 @@ struct Fields_t {
   inline void Fields_t::Print() {
     #define PRINT(...)  fprintf(stdout,__VA_ARGS__)
     PRINT("Fields:\n") ;
-    PRINT("\t Nb of fields = %lu\n",_n_ch) ;
+    PRINT("\t Nb of fields = %zu\n",_n_ch) ;
     for(size_t i = 0 ; i < _n_ch ; i++) {
-      PRINT("Field(%lu):\n",i) ;
+      PRINT("Field(%zu):\n",i) ;
       (_ch+i)->Print();
     }
     #undef PRINT

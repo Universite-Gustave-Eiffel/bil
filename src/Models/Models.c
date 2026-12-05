@@ -105,7 +105,7 @@ void (Models_Scan)(Models_t* models,DataFile_t* datafile)
       
       DataFile_SetCurrentPositionInFileContent(datafile,c) ;
       
-      Message_Direct("Enter in %s %lu","Model",i+1) ;
+      Message_Direct("Enter in %s %zu","Model",i+1) ;
       Message_Direct("\n") ;
       
       Model_Scan(model,datafile) ;

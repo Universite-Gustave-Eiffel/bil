@@ -679,7 +679,7 @@ _INLINE_ double* (FVM_ComputeCellVolumes)(FVM_t* fvm)
           
           if(3*a2 > m2 || 3*b2 > m2 || 3*c2 > m2) {
             size_t iel = Element_GetElementIndex(el) ;
-            arret("FVM_ComputeCellVolumes: circumcenter not inside the triangle %lu !",iel) ;
+            arret("FVM_ComputeCellVolumes: circumcenter not inside the triangle %zu !",iel) ;
           }
         }
       }

@@ -148,7 +148,7 @@ struct FunctionPiecewiseAffine_t {
   }
   void Print() {
     #define PRINT(...)  fprintf(stdout,__VA_ARGS__)
-    PRINT("\t Nb of points = %lu\n",_n) ;
+    PRINT("\t Nb of points = %zu\n",_n) ;
     for(size_t j = 0 ; j < _n ; j++) {
     PRINT("\t F(%e) = %e\n",_t[j],_f[j]) ;
     }

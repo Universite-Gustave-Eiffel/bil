@@ -307,7 +307,7 @@ void (IterProcess_PrintCurrentError)(IterProcess_t* iterprocess)
   if(node) {
     size_t inode = Node_GetNodeIndex(node) ;
     
-    Message_Direct("  (%s[%lu])Error = %4.2e (%d iters)\n",name,inode,err,iter) ;
+    Message_Direct("  (%s[%zu])Error = %4.2e (%d iters)\n",name,inode,err,iter) ;
     //Message_Direct("  (%s)Error = %4.2e (%d iters)\n",name,err,iter) ;
   } else {
     Message_Direct("  (none[-])Error = %4.2e (%d iters)\n",err,iter) ;

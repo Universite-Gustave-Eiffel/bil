@@ -127,13 +127,13 @@ void (CoordinateFormat_PrintMatrix)(CoordinateFormat_t* a,size_t n_col,const cha
 
   fprintf(stdout,"\n") ;
   fprintf(stdout,"Matrix in coordinate format with duplicate entries:\n") ;
-  fprintf(stdout,"order = %lu ; nb of entries = %lu\n",n_col,nnz) ;
+  fprintf(stdout,"order = %zu ; nb of entries = %zu\n",n_col,nnz) ;
   fprintf(stdout,"\n") ;
   
   {    
     for(size_t k = 0 ; k < nnz ; k++) {
     
-      fprintf(stdout,"%lu: K(%d,%d) = %e",k,rowind[k],colind[k],val[k]) ;
+      fprintf(stdout,"%zu: K(%d,%d) = %e",k,rowind[k],colind[k],val[k]) ;
     
       fprintf(stdout,"\n") ;
     }

@@ -22,7 +22,7 @@ extern void            (TextFile_MoveToStoredFilePosition)(TextFile_t*) ;
 extern char*           (TextFile_ReadLineFromCurrentFilePosition)(TextFile_t*,char*,int) ;
 extern char*           (TextFile_ReadLineFromCurrentFilePositionInString)(TextFile_t*,char*,size_t) ;
 extern size_t          (TextFile_CountNbOfCharacters)(TextFile_t*) ;
-extern size_t          (TextFile_CountNbOfEatenCharacters)(TextFile_t*) ;
+//extern size_t          (TextFile_CountNbOfEatenCharacters)(TextFile_t*) ;
 extern size_t          (TextFile_CountTheMaxNbOfCharactersPerLine)(TextFile_t*) ;
 extern int             (TextFile_Exists)(TextFile_t*) ;
 extern void            (TextFile_CleanTheStream)(TextFile_t*) ;

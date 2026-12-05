@@ -37,12 +37,6 @@ extern size_t*         (DataFile_ReadInversePermutationOfNodes)(DataFile_t*,size
 #define DataFile_DoesNotExist(DF) \
         (!DataFile_Exists(DF))
 
-#define DataFile_StoreFilePosition(DF) \
-        TextFile_StoreFilePosition(DataFile_GetTextFile(DF))
-
-#define DataFile_MoveToStoredFilePosition(DF) \
-        TextFile_MoveToStoredFilePosition(DataFile_GetTextFile(DF))
-
 #define DataFile_Rewind(DF) \
         TextFile_Rewind(DataFile_GetTextFile(DF))
         

@@ -456,14 +456,14 @@ struct Model_t {
 
     PRINT("\t Model = %s\n",codename) ;
     PRINT("\t Equations:\n") ;
-    PRINT("\t Nb of equations = %lu\n",nb_eqn) ;
+    PRINT("\t Nb of equations = %zu\n",nb_eqn) ;
       
     for(size_t j = 0 ; j < nb_eqn ; j++) {
-      int n = PRINT("\t equation(%lu): (%s)",j + 1,name_eqn[j]) ;
+      int n = PRINT("\t equation(%zu): (%s)",j + 1,name_eqn[j]) ;
       
       while(n < c2) n += PRINT(" ") ;
         
-      n += PRINT("unknown(%lu): (%s)",j + 1,name_unk[j]) ;
+      n += PRINT("unknown(%zu): (%s)",j + 1,name_unk[j]) ;
         
       PRINT("\n") ;
     }

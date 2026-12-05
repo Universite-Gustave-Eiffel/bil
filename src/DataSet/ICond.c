@@ -125,7 +125,7 @@ void (ICond_Scan)(ICond_t* icond,DataFile_t* datafile)
     
   /* Field */
   {
-    int n = String_FindAndScanExp(line,"Field,Champ",","," = %lu",&ifld) ;
+    int n = String_FindAndScanExp(line,"Field,Champ",","," = %zu",&ifld) ;
         
     if(!n) {
       ifld = 0;
@@ -135,7 +135,7 @@ void (ICond_Scan)(ICond_t* icond,DataFile_t* datafile)
     
   /* Function (not mandatory) */
   {
-    int n = String_FindAndScanExp(line,"Func,Fonc",","," = %lu",&ifct) ;
+    int n = String_FindAndScanExp(line,"Func,Fonc",","," = %zu",&ifct) ;
         
     if(!n) {
       ifct = 0;

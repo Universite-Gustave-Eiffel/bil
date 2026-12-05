@@ -434,7 +434,7 @@ double (TimeStep_ComputeTimeStep)(TimeStep_t* timestep,Solution_t* soln,double t
     if(nodecrit) {
       size_t nodeindex = Node_GetNodeIndex(nodecrit);
       
-      Message_Direct("(%s[%lu])",ObVal_GetNameOfUnknown(TimeStep_GetObVal(timestep) + obvalindex),nodeindex) ;
+      Message_Direct("(%s[%zu])",ObVal_GetNameOfUnknown(TimeStep_GetObVal(timestep) + obvalindex),nodeindex) ;
     } else {
       Message_Direct("(none[-])") ;
     }

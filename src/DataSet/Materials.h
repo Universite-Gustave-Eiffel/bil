@@ -111,11 +111,11 @@ struct Materials_t {
       Material_t* mat = GetMaterial() ;
 
       PRINT("Materials:\n") ;
-      PRINT("\t Nb of materials = %lu\n",n_mats) ;
+      PRINT("\t Nb of materials = %zu\n",n_mats) ;
       PRINT("\n") ;
     
       for(size_t i = 0 ; i < n_mats ; i++) {
-        PRINT("Material(%lu):\n",i) ;
+        PRINT("Material(%zu):\n",i) ;
         Material_Print(mat+i);
       }
     }
@@ -124,12 +124,12 @@ struct Materials_t {
       Models_t* usedmodels = GetUsedModels() ;
       size_t n_usedmodels = Models_GetNbOfModels(usedmodels) ;
       
-      PRINT("Nb of used models = %lu\n",n_usedmodels) ;
+      PRINT("Nb of used models = %zu\n",n_usedmodels) ;
     
       for(size_t i = 0 ; i < n_usedmodels ; i++) {
         Model_t* model_i = Models_GetModelAt(usedmodels,i);
 
-        PRINT("\t Used model(%lu): %s\n",i,Model_GetCodeNameOfModel(model_i)) ;
+        PRINT("\t Used model(%zu): %s\n",i,Model_GetCodeNameOfModel(model_i)) ;
       }
     }
     #undef PRINT

@@ -628,19 +628,18 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
     PRINT("Mesh:\n") ;
 
     PRINT("\t Nodes:\n") ;
-    PRINT("\t Nb of nodes = %lu\n",N_NO) ;
+    PRINT("\t Nb of nodes = %zu\n",N_NO) ;
     
     for(size_t i = 0 ; i < N_NO ; i++) {
       Node_t* node_i = NO + i ;
       int ne = Node_GetNbOfElements(node_i) ;
-      int n = PRINT("\t no(%lu)",i) ;
-      int j ;
+      int n = PRINT("\t no(%zu)",i) ;
       
       while(n < c1) n += PRINT(" ") ;
       
       n += PRINT(":") ;
       
-      for(j = 0 ; j < DIM ; j++) {
+      for(int j = 0 ; j < DIM ; j++) {
         n += PRINT(" % e",Node_GetCoordinate(node_i)[j]) ;
       }
       
@@ -648,8 +647,8 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
       
       if(ne) n += PRINT("  el(") ;
       
-      for(j = 0 ; j < ne ; j++) {
-        n += PRINT("%lu",Element_GetElementIndex(Node_GetElement(node_i,j))) ;
+      for(int j = 0 ; j < ne ; j++) {
+        n += PRINT("%zu",Element_GetElementIndex(Node_GetElement(node_i,j))) ;
         n += PRINT(((j < ne - 1) ? "," : ")")) ;
       }
       
@@ -658,13 +657,12 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
     
     PRINT("\n") ;
     PRINT("\t Elements:\n") ;
-    PRINT("\t Nb of elements = %lu\n",N_EL) ;
+    PRINT("\t Nb of elements = %zu\n",N_EL) ;
     
     for(size_t i = 0 ; i < N_EL ; i++) {
       Element_t* elt_i = EL + i ;
       int nn = Element_GetNbOfNodes(elt_i) ;
-      int n = PRINT("\t el(%lu)",i) ;
-      int j ;
+      int n = PRINT("\t el(%zu)",i) ;
       
       while(n < c1) n += PRINT(" ") ;
       
@@ -680,8 +678,8 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
       
       n += PRINT("  no(") ;
       
-      for(j = 0 ; j < nn ; j++) {
-        n += PRINT("%lu",Node_GetNodeIndex(Element_GetNode(elt_i,j))) ;
+      for(int j = 0 ; j < nn ; j++) {
+        n += PRINT("%zu",Node_GetNodeIndex(Element_GetNode(elt_i,j))) ;
         n += PRINT(((j < nn - 1) ? "," : ")")) ;
       }
       
@@ -727,7 +725,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
       char** name_eqn = Element_GetNameOfEquation(elt_i) ;
       int j ;
       
-      PRINT("\t el(%lu): %d nodes\n",i,nn) ;
+      PRINT("\t el(%zu): %d nodes\n",i,nn) ;
       
       PRINT("\t    %d unknowns\n",neq) ;
       
@@ -767,7 +765,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
       int nb_eqn = Node_GetNbOfEquations(node_i) ;
       int j ;
       
-      PRINT("\t no(%lu):\n",i) ;
+      PRINT("\t no(%zu):\n",i) ;
       PRINT("\t    %d unknowns:",nb_unk) ;
       
       for(j = 0 ; j < nb_unk ; j++) {
@@ -809,7 +807,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
       int nb_eqn = Node_GetNbOfEquations(node_i) ;
       int j ;
       
-      PRINT("\t node(%lu):\n",i) ;
+      PRINT("\t node(%zu):\n",i) ;
       PRINT("\t    %d unknowns(col):",nb_unk) ;
       
       for(j = 0 ; j < nb_unk ; j++) {
@@ -856,7 +854,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
     PRINT("\n") ;
     PRINT("Initial conditions:\n") ;
     
-    PRINT("\t Nb of initial condtions = %lu\n",N_IC) ;
+    PRINT("\t Nb of initial condtions = %zu\n",N_IC) ;
     
     if(!nom) {
       FILE*  fic_ini = fopen(nom,"r") ;
@@ -871,7 +869,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
       for(size_t i = 0 ; i < N_NO ; i++) {
         Node_t* node_i = NO + i ;
         int neq = Node_GetNbOfEquations(node_i) ;
-        int n = PRINT("\t no(%lu)",i) ;
+        int n = PRINT("\t no(%zu)",i) ;
       
         while(n < c1) n += PRINT(" ") ;
       
@@ -900,7 +898,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
     PRINT("\n") ;
     PRINT("Boundary conditions:\n") ;
     
-    PRINT("\t Nb of boundary conditions = %lu\n",N_CL) ;
+    PRINT("\t Nb of boundary conditions = %zu\n",N_CL) ;
     
     for(size_t i = 0 ; i < N_CL ; i++) {
       char* reg = BCond_GetRegionName(CL + i) ;
@@ -908,7 +906,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
       Field_t* ch = BCond_GetField(CL + i) ;
       Function_t* fn = BCond_GetFunction(CL + i) ;
       
-      PRINT("Boundary Condition(%lu):\n",i) ;
+      PRINT("Boundary Condition(%zu):\n",i) ;
       
       //PRINT("\t Region  = %d\n",reg) ;
       PRINT("\t Region  = %s\n",reg) ;
@@ -938,7 +936,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
     PRINT("\n") ;
     PRINT("Loads:\n") ;
     
-    PRINT("\t Nb of loads = %lu\n",N_CG) ;
+    PRINT("\t Nb of loads = %zu\n",N_CG) ;
     
     for(size_t i = 0 ; i < N_CG ; i++) {
       char* reg = Load_GetRegionName(CG + i) ;
@@ -947,7 +945,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
       Field_t* ch = Load_GetField(CG + i) ;
       Function_t* fn = Load_GetFunction(CG + i) ;
       
-      PRINT("Load(%lu):\n",i) ;
+      PRINT("Load(%zu):\n",i) ;
       
       //PRINT("\t Region   = %d\n",reg) ;
       PRINT("\t Region   = %s\n",reg) ;
@@ -985,7 +983,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
     PRINT("\n") ;
     PRINT("Points:\n") ;
     
-    PRINT("\t Nb of points = %lu\n",n_points) ;
+    PRINT("\t Nb of points = %zu\n",n_points) ;
 
     for(size_t i = 0 ; i < n_points ; i++) {
       double* coor = Point_GetCoordinate(point + i) ;
@@ -994,7 +992,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
       double z = (DIM > 2) ? coor[2] : 0. ;
       Element_t* elt = Point_GetEnclosingElement(point + i) ;
       
-      PRINT("\t Point(%lu): ",i) ;
+      PRINT("\t Point(%zu): ",i) ;
       
       PRINT("(%e,%e,%e)",x,y,z) ;
       
@@ -1003,7 +1001,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
         size_t index  = Element_GetElementIndex(elt) ;
         
         PRINT(" in region %s",reg_el) ;
-        PRINT(" in element %lu",index) ;
+        PRINT(" in element %zu",index) ;
       }
       
       PRINT("\n") ;
@@ -1019,12 +1017,12 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
     PRINT("\n") ;
     PRINT("Dates:\n") ;
     
-    PRINT("\t Nb of dates = %lu\n",n_dates) ;
+    PRINT("\t Nb of dates = %zu\n",n_dates) ;
     
     for(size_t i = 0 ; i < n_dates ; i++) {
       double t = Date_GetTime(date + i) ;
       
-      PRINT("\t Date(%lu): ",i) ;
+      PRINT("\t Date(%zu): ",i) ;
       
       PRINT("%e\n",t) ;
     }
@@ -1060,7 +1058,7 @@ void DataSet_PrintData(DataSet_t* dataset,char const* mot)
     PRINT("\n") ;
     PRINT("Objective values:\n") ;
     
-    PRINT("\t Nb of objective values = %lu\n",N_OBJ) ;
+    PRINT("\t Nb of objective values = %zu\n",N_OBJ) ;
     
     for(size_t i = 0 ; i < N_OBJ ; i++) {
       PRINT("\t %s = %e",ObVal_GetNameOfUnknown(OBJ + i),ObVal_GetValue(OBJ + i)) ;

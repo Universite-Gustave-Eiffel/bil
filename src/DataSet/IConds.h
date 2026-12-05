@@ -89,7 +89,7 @@ struct IConds_t {
   inline void IConds_t::Print(){
     #define PRINT(...) fprintf(stdout,__VA_ARGS__)
     for(size_t i = 0 ; i < _n_ic ; i++) {
-      PRINT("Initial Condition(%lu):\n",i) ;
+      PRINT("Initial Condition(%zu):\n",i) ;
       ICond_Print(_ic + i);
     }
     #undef PRINT

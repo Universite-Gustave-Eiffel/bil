@@ -140,7 +140,7 @@ void (Function_Scan)(Function_t* function,DataFile_t* datafile)
     /* Read direct */
     if(String_Is(pline,"Ntimes",1)) {
       size_t n_tm = 0 ;
-      int n = String_FindAndScanExp(line,"N",","," = %lu",&n_tm) ;
+      int n = String_FindAndScanExp(line,"N",","," = %zu",&n_tm) ;
       std::vector<double> t_vec(n_tm);
       std::vector<double> f_vec(n_tm);
       

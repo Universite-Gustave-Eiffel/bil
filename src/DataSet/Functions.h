@@ -74,9 +74,9 @@ struct Functions_t {
   inline void Functions_t::Print() {
     #define PRINT(...)  fprintf(stdout,__VA_ARGS__)
     PRINT("Time functions:\n") ;
-    PRINT("\t Nb of functions = %lu\n",_n_fn) ;
+    PRINT("\t Nb of functions = %zu\n",_n_fn) ;
     for(size_t i = 0 ; i < _n_fn ; i++) {
-      PRINT("Time function(%lu):\n",i) ;
+      PRINT("Time function(%zu):\n",i) ;
       (_fn+i)->Print();
     }
     #undef PRINT

@@ -263,7 +263,7 @@ void Load_Scan(Load_t* load,DataFile_t* datafile)
 
   /* Field */
   {
-    int n = String_FindAndScanExp(line,"Field,Champ",","," = %lu",&ifld) ;
+    int n = String_FindAndScanExp(line,"Field,Champ",","," = %zu",&ifld) ;
         
     if(!n) {
       arret("Load_Scan: no field") ;
@@ -273,7 +273,7 @@ void Load_Scan(Load_t* load,DataFile_t* datafile)
 
   /* Function */
   {
-    int n = String_FindAndScanExp(line,"Func,Fonc",","," = %lu",&ifct) ;
+    int n = String_FindAndScanExp(line,"Func,Fonc",","," = %zu",&ifct) ;
         
     if(!n) {
       arret("Load_Scan: no function") ;

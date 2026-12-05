@@ -62,41 +62,6 @@ void (Materials_Delete)(void* self)
 }
 
 
-#if 0
-Materials_t* (Materials_Create)(DataFile_t* datafile,Fields_t* fields,Functions_t* functions,Models_t* models)
-{
-  size_t n_mats = DataFile_CountTokens(datafile,"MATE,Material",",") ;
-  Materials_t* materials = Materials_New(models,fields,functions) ;
-  
-  
-  Message_Direct("Enter in %s","Materials") ;
-  Message_Direct("\n") ;
-
-  Materials_SetNbOfMaterials(materials,n_mats) ;
-  
-
-  /* Scan the datafile */
-  {    
-    for(size_t i = 0 ; i < n_mats ; i++) {
-      Material_t* mat = Materials_GetMaterial(materials) + i ;
-      char* c = DataFile_FindNthToken(datafile,"MATE,Material",",",i + 1) ;
-      
-      c = String_SkipLine(c) ;
-      
-      DataFile_SetCurrentPositionInFileContent(datafile,c) ;
-  
-      Message_Direct("Enter in %s %lu","Material",i+1) ;
-      Message_Direct("\n") ;
-      
-      Material_Scan(mat,datafile) ;
-    }
-  }
-  
-  DataFile_CloseFile(datafile) ;
-  
-  return(materials) ;
-}
-#else
 Materials_t* (Materials_Create)(DataFile_t* datafile,Fields_t* fields,Functions_t* functions,Models_t* models)
 {
   Materials_t* materials = Materials_New(models,fields,functions) ;
@@ -105,7 +70,6 @@ Materials_t* (Materials_Create)(DataFile_t* datafile,Fields_t* fields,Functions_
   
   return(materials) ;
 }
-#endif
 
 
 
@@ -130,7 +94,7 @@ void (Materials_Scan)(Materials_t* materials,DataFile_t* datafile)
       
       DataFile_SetCurrentPositionInFileContent(datafile,c) ;
   
-      Message_Direct("Enter in %s %lu","Material",i+1) ;
+      Message_Direct("Enter in %s %zu","Material",i+1) ;
       Message_Direct("\n") ;
       
       Material_Scan(mat,datafile) ;

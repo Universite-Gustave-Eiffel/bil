@@ -79,7 +79,7 @@ int SetModelProp(Model_t* model)
     for(size_t i = 0 ; i < neq ; i++) {
       char name[100] ;
       
-      sprintf(name,"Equation_%lu",i+1);
+      sprintf(name,"Equation_%zu",i+1);
       Model_CopyNameOfEquation(model,i,name) ;
     }
   }
@@ -91,7 +91,7 @@ int SetModelProp(Model_t* model)
     for(size_t i = 0 ; i < neq ; i++) {
       char name[100] ;
       
-      sprintf(name,"Unknown_%lu",i+1);
+      sprintf(name,"Unknown_%zu",i+1);
       Model_CopyNameOfUnknown(model,i,name) ;
     }
   }

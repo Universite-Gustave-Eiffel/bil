@@ -268,7 +268,7 @@ void (PosFilesForGMSH_ASCIIFileFormatVersion2_2)(PosFilesForGMSH_t* pf4gmsh)
             fprintf(ficp,"%d\n",nb_real_tags) ;
             fprintf(ficp,"%e\n",temps) ;
             fprintf(ficp,"%d\n",nb_integer_tags) ;
-            fprintf(ficp,"%lu\n",i_temps) ;
+            fprintf(ficp,"%zu\n",i_temps) ;
             fprintf(ficp,"%d\n",nbcompofview) ;
             fprintf(ficp,"%d\n",nbofrecords[i]) ;
             fprintf(ficp,"%d\n",partition) ;
@@ -342,7 +342,7 @@ void (PosFilesForGMSH_ASCIIFileFormatVersion2_2)(PosFilesForGMSH_t* pf4gmsh)
               FILE*  ficp = fileofview[jview] ;
               int    j ;
             
-              fprintf(ficp,"%lu %d",ie + 1,nn) ;
+              fprintf(ficp,"%zu %d",ie + 1,nn) ;
             
               for(j = 0 ; j < nc*nn ; j++) {
                 fprintf(ficp," %e",val[i][j]) ;

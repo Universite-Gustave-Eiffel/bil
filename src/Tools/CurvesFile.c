@@ -28,9 +28,6 @@
 
 typedef double GenericFunction_t(double,va_list) ;
 
-/*
-static void  (CurvesFile_StoreFilePosition)(CurvesFile_t*) ;
-*/
 static void  (CurvesFile_PasteXaxisColumn)(CurvesFile_t*,const char*,double,double) ;
 static void  (CurvesFile_PasteYaxisColumn)(CurvesFile_t*,const char*,const char*,int,GenericFunction_t*,...) ;
 
@@ -177,32 +174,6 @@ int   (CurvesFile_Initialize)(CurvesFile_t* curvesfile,const char* cmdline)
       return(0) ;
     }
   }
-  
-
-  /* Position starting the input data */
-  /*
-  {
-    char *line ;
-    
-    CurvesFile_OpenFile(curvesfile,"r") ;
-    
-    do {
-      CurvesFile_StoreFilePosition(curvesfile) ;
-      
-      line = CurvesFile_ReadLineFromCurrentFilePosition(curvesfile) ;
-      
-    } while((line) && (line[0] == '#')) ;
-      
-    {
-      fpos_t* pos = CurvesFile_GetFilePositionStartingInputData(curvesfile) ;
-
-      *pos = *CurvesFile_GetFilePosition(curvesfile) ;
-    }
-    
-    CurvesFile_CloseFile(curvesfile) ;
-  }
-  */
-  
   
 
   /* Nb of curves */

@@ -180,7 +180,7 @@ struct Models_t {
     size_t n_models = GetNbOfModels() ;
 
     PRINT("Models:\n") ;
-    PRINT("\t Nb of models = %lu\n",n_models) ;
+    PRINT("\t Nb of models = %zu\n",n_models) ;
     PRINT("\n") ;
     
     for(size_t i = 0 ; i < n_models ; i++) {

@@ -10,8 +10,8 @@ Building requirements
 Building Bil from source requires:
 
   - Make (<http://www.gnu.org/software/make>)
-  - C and C++ compilers (<http://gcc.gnu.org>)
-  - Fortran compiler (<http://gcc.gnu.org/fortran>)<!-- Building Bil on system other than Linux-based OS requires in addition -->
+  - C and C++ compilers (Linux: <http://gcc.gnu.org> or Windows: MinGW-w64 <https://winlibs.com>)
+  - Fortran compiler (<http://gcc.gnu.org/fortran> or <https://winlibs.com>)
   - CMake (<http://www.cmake.org>)
 
 Building the documentation from source requires:
@@ -90,11 +90,19 @@ Create a build directory, for example as a subdirectory of Bil's source director
 Run cmake from within the build directory, pointing to Bil's source directory:
 
         cd build  
-        cmake ..  
+        cmake .. 
+
+On windows the last command could be 
+
+        cmake -G "MinGW Makefiles" -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ ..
 
 To build Bil then simply type:
 
-        make  
+        make
+        
+or (on windows)
+
+        cmake --build .
 
 the executable is copied in ../bin and the shared library in ../lib.
 

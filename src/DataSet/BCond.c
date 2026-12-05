@@ -244,7 +244,7 @@ void BCond_Scan(BCond_t* bcond,DataFile_t* datafile)
     
   /* Field */
   {
-    int n = String_FindAndScanExp(line,"Field,Champ",","," = %lu",&ifld) ;
+    int n = String_FindAndScanExp(line,"Field,Champ",","," = %zu",&ifld) ;
     
     BCond_SetField(bcond,NULL) ;
         
@@ -256,7 +256,7 @@ void BCond_Scan(BCond_t* bcond,DataFile_t* datafile)
     
   /* Function */
   {
-    int n = String_FindAndScanExp(line,"Func,Fonc",","," = %lu",&ifct) ;
+    int n = String_FindAndScanExp(line,"Func,Fonc",","," = %zu",&ifct) ;
     
     BCond_SetFunction(bcond,NULL) ;
         

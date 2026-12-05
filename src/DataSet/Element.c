@@ -792,7 +792,7 @@ double (Element_ComputeJacobianDeterminant)(Element_t const* el,double* dh,int n
     size_t index = Element_GetElementIndex(el) ;
     
     arret("Element_ComputeJacobianDeterminant: negative determinant\n\
-    (det = %e) at element %lu",det,index) ;
+    (det = %e) at element %zu",det,index) ;
   }
   
   return(det) ;

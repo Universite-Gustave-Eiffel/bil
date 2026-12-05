@@ -179,9 +179,8 @@ size_t  (Nodes_UpdateTheNbOfUnknownsAndEquationsPerNode)(Nodes_t* nodes)
           int neq = Element_GetNbOfEquations(el) ;
           char** mat_name_unk = Material_GetNameOfUnknown(mat) ;
           char** mat_name_eqn = Material_GetNameOfEquation(mat) ;
-          int ieq ;
         
-          for(ieq = 0 ; ieq < neq ; ieq++) {
+          for(int ieq = 0 ; ieq < neq ; ieq++) {
 
             /* Continuity of unknowns: 
               * - number of unknowns: Node_GetNbOfUnknowns(node_i)
@@ -241,26 +240,24 @@ size_t  (Nodes_UpdateTheNbOfUnknownsAndEquationsPerNode)(Nodes_t* nodes)
         
         {
           int n_unk = Node_GetNbOfUnknowns(node_i) ;
-          int i ;
           
           printf("\n") ;
           printf("name of unknowns:") ;
-          for(i = 0 ; i < n_unk ; i++) {
+          for(int i = 0 ; i < n_unk ; i++) {
             printf(" %s",node_name_unk[i]) ;
           }
         }
         {
           int n_equ = Node_GetNbOfEquations(node_i) ;
-          int i ;
           
           printf("\n") ;
           printf("name of equations:") ;
-          for(i = 0 ; i < n_equ ; i++) {
+          for(int i = 0 ; i < n_equ ; i++) {
             printf(" %s",node_name_eqn[i]) ;
           }
         }
         
-        arret("Nodes_UpdateTheNbOfUnknownsAndEquationsPerNode: nb of unknowns and equations not equal at node %lu",ind) ;
+        arret("Nodes_UpdateTheNbOfUnknownsAndEquationsPerNode: nb of unknowns and equations not equal at node %zu",ind) ;
       }
     }
   }
@@ -307,15 +304,14 @@ void  (Nodes_InitializeMatrixRowColumnIndexes)(Nodes_t* nodes)
     
     for(size_t i = 0 ; i < n_no ; i++) {
       Node_t* node_i = no + i ;
-      int   j ;
     
-      for(j = 0 ; j < Node_GetNbOfUnknowns(node_i) ; j++)  {
+      for(int j = 0 ; j < Node_GetNbOfUnknowns(node_i) ; j++)  {
         char* unk = Node_GetNameOfUnknown(node_i)[j] ;
         
         Node_EliminateMatrixColumnIndexForBCond(node_i,unk) ;
       }
     
-      for(j = 0 ; j < Node_GetNbOfEquations(node_i) ; j++) {
+      for(int j = 0 ; j < Node_GetNbOfEquations(node_i) ; j++) {
         char* eqn = Node_GetNameOfEquation(node_i)[j] ;
               
         Node_EliminateMatrixRowIndexForBCond(node_i,eqn) ;
@@ -340,10 +336,8 @@ void (Nodes_SetMatrixRowColumnIndexes)(Nodes_t* nodes,DataFile_t* datafile)
   }
     
   
-  {
-    int i ;
-    
-    for(i = 0 ; i < n_matrices ; i++) {
+  {    
+    for(int i = 0 ; i < n_matrices ; i++) {
       nbofmatrixrows[i] = 0 ;
       nbofmatrixcols[i] = 0 ;
     }
@@ -362,9 +356,8 @@ void (Nodes_SetMatrixRowColumnIndexes)(Nodes_t* nodes,DataFile_t* datafile)
     for(size_t i = 0 ; i < n_no ; i++) {
       size_t i_perm = (perm) ? perm[i] : i ;
       Node_t* node_i = node + i_perm ;
-      int   j ;
 
-      for(j = 0 ; j < Node_GetNbOfUnknowns(node_i) ; j++) {
+      for(int j = 0 ; j < Node_GetNbOfUnknowns(node_i) ; j++) {
         int icol = Node_GetMatrixColumnIndex(node_i)[j] ;
         
         if(icol >= 0) {
@@ -384,7 +377,7 @@ void (Nodes_SetMatrixRowColumnIndexes)(Nodes_t* nodes,DataFile_t* datafile)
         }
       }
 
-      for(j = 0 ; j < Node_GetNbOfEquations(node_i) ; j++) {
+      for(int j = 0 ; j < Node_GetNbOfEquations(node_i) ; j++) {
         int irow = Node_GetMatrixRowIndex(node_i)[j] ;
         
         if(irow >= 0) {
@@ -409,10 +402,8 @@ void (Nodes_SetMatrixRowColumnIndexes)(Nodes_t* nodes,DataFile_t* datafile)
   }
   
   
-  {
-    int i ;
-    
-    for(i = 0 ; i < n_matrices ; i++) {
+  {    
+    for(int i = 0 ; i < n_matrices ; i++) {
       if(nbofmatrixcols[i] != nbofmatrixrows[i]) {
         arret("Nodes_SetMatrixRowColumnIndexes") ;
       }
@@ -438,9 +429,8 @@ int (Nodes_ComputeNbOfUnknownFields)(Nodes_t* nodes)
     for(size_t i = 0 ; i < n_nodes ; i++) {
       Node_t* node_i = node + i ;
       int neq = Node_GetNbOfEquations(node_i) ;
-      int ieq ;
       
-      for(ieq = 0 ; ieq < neq ; ieq++) {
+      for(int ieq = 0 ; ieq < neq ; ieq++) {
         char* name_node  = Node_GetNameOfUnknown(node_i)[ieq] ;
         int    j ;
         
@@ -484,9 +474,8 @@ void (Nodes_InitializeObValIndexes)(Nodes_t* nodes)
     for(size_t i = 0 ; i < n_nodes ; i++) {
       Node_t* node_i = node + i ;
       int neq = Node_GetNbOfEquations(node_i) ;
-      int    ieq ;
       
-      for(ieq = 0 ; ieq < neq ; ieq++) {
+      for(int ieq = 0 ; ieq < neq ; ieq++) {
         char* name_node  = Node_GetNameOfUnknown(node_i)[ieq] ;
         int   j = ObVals_FindObValIndex(obvals,name_node) ;
         

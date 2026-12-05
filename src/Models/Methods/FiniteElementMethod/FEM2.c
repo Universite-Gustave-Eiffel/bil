@@ -433,7 +433,7 @@ void (FEM2_InitializeMicrostructureDataSet)(FEM2_t* fem2)
       size_t nfcts = Functions_GetNbOfFunctions(fcts) ;
       
       if(nfcts < 9) {
-        Message_FatalError("FEM2_InitializeMicrostructureDataSet: the nb of functions is %lu but it must be 9 at least",nfcts) ;
+        Message_FatalError("FEM2_InitializeMicrostructureDataSet: the nb of functions is %zu but it must be 9 at least",nfcts) ;
       }
       
       for(size_t j = 0 ; j < 9 ; j++) {

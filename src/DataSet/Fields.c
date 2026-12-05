@@ -30,43 +30,6 @@ Fields_t* (Fields_New)(void)
 }
 
 
-#if 0
-Fields_t* (Fields_Create)(DataFile_t* datafile)
-{
-  char* filecontent = DataFile_GetFileContent(datafile) ;
-  char* c  = String_FindToken(filecontent,"CHMP,FLDS,Fields",",") ;
-  size_t n_fields = (c = String_SkipLine(c)) ? String_ToSize_t(c) : 0 ;
-  Fields_t* fields  = Fields_New() ;
-    
-  {
-    int i = String_ToInt(c) ;
-
-    if(i <= 0) return(fields) ;
-  }
-  
-  Message_Direct("Enter in %s","Fields") ;
-  Message_Direct("\n") ;
-
-  {    
-    c = String_SkipLine(c) ;
-    
-    DataFile_SetCurrentPositionInFileContent(datafile,c) ;
-    
-    /* Read the fields */
-    Fields_SetNbOfFields(fields,n_fields) ;
-    for(size_t i = 0 ; i < n_fields ; i++) {
-      Field_t* field = Fields_GetField(fields) + i ;
-      
-      Message_Direct("Enter in %s %lu","Field",i+1) ;
-      Message_Direct("\n") ;
-      
-      Field_Scan(field,datafile) ;
-    }
-  }
-  
-  return(fields) ;
-}
-#else
 Fields_t* (Fields_Create)(DataFile_t* datafile)
 {
   Fields_t* fields  = Fields_New() ;
@@ -75,7 +38,6 @@ Fields_t* (Fields_Create)(DataFile_t* datafile)
   
   return(fields) ;
 }
-#endif
 
 
 void (Fields_Scan)(Fields_t* fields,DataFile_t* datafile)
@@ -103,7 +65,7 @@ void (Fields_Scan)(Fields_t* fields,DataFile_t* datafile)
     for(size_t i = 0 ; i < n_fields ; i++) {
       Field_t* field = Fields_GetField(fields) + i ;
       
-      Message_Direct("Enter in %s %lu","Field",i+1) ;
+      Message_Direct("Enter in %s %zu","Field",i+1) ;
       Message_Direct("\n") ;
       
       Field_Scan(field,datafile) ;

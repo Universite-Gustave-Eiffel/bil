@@ -301,19 +301,19 @@ void (NCFormat_PrintMatrix)(NCFormat_t* a,size_t n_col,const char* keyword)
 
   fprintf(stdout,"\n") ;
   fprintf(stdout,"Matrix in compressed column format:\n") ;
-  fprintf(stdout,"n_col = %lu nnz = %lu\n",n_col,nnz) ;
+  fprintf(stdout,"n_col = %zu nnz = %zu\n",n_col,nnz) ;
 
   fprintf(stdout,"\n") ;
   fprintf(stdout,"\"col\" col: (lig)val ...\n") ;
   
   for(size_t jcol = 0 ; jcol < n_col ; jcol++) {
     
-    fprintf(stdout,"col %lu:",jcol) ;
+    fprintf(stdout,"col %zu:",jcol) ;
     
     for(size_t i = colptr[jcol] ; i < colptr[jcol+1] ; i++) {
       size_t irow = rowind[i] ;
       
-      fprintf(stdout," (%lu)% e",irow,nzval[i]) ;
+      fprintf(stdout," (%zu)% e",irow,nzval[i]) ;
     }
     
     fprintf(stdout,"\n") ;
